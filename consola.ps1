@@ -34,47 +34,36 @@ function Compilar {
 }
 
 function Subir-Web {
-    Write-Host "🚀 Iniciando despliegue real a GitHub Pages...`n" -ForegroundColor Yellow
-    Barra 15 "Compilando TypeScript..."
-    if (-not (Compilar)) { return }
+    Write-Host "🚀 Desplegando a GitHub (main=TS / gh-pages=Web)...`n" -ForegroundColor Yellow
+    Barra 20 "Compilando TypeScript..."
+    $errOut = npx.cmd esbuild src\app.ts --bundle --minify --outfile=bundle.js 2>&1
+    if ($LASTEXITCODE -ne 0) { Registrar-Error "ESBUILD" ($errOut | Out-String); return }
 
-    Barra 35 "Preparando archivos y Git..."
-    git add . 2>$null
-    $commitOut = git commit -m "Actualizar horario ($(Get-Date -Format 'dd/MM/yyyy HH:mm:ss'))" 2>&1
+    Barra 45 "Subiendo codigo fuente TypeScript (main)..."
+    git add .gitignore tsconfig.json src\app.ts consola.ps1 package.json 2>$null
+    git commit -m "Actualizar TS ($(Get-Date -Format 'dd/MM HH:mm'))" 2>$null
+    $pushMain = git push origin main --force 2>&1
+    if ($LASTEXITCODE -ne 0) { Registrar-Error "GIT PUSH MAIN" ($pushMain | Out-String); return }
 
-    Barra 55 "Subiendo cambios a GitHub..."
-    $pushOut = git push -u origin main --force 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        Registrar-Error "SUBIDA A GITHUB (git push)" ($pushOut | Out-String)
-        return
-    }
+    Barra 70 "Publicando web compilada en gh-pages..."
+    $css = Get-Content src\style.css -Raw -Encoding UTF8
+    $body = Get-Content src\body.html -Raw -Encoding UTF8
+    $js = Get-Content bundle.js -Raw -Encoding UTF8
+    $htmlFinal = "<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Horario de Limpieza – Casa Familiar</title><style>$css</style></head><body>$body<script>$js</script></body></html>"
 
-    $shaLocal = (git rev-parse HEAD).Trim()
-    Barra 70 "Esperando que GitHub Pages compile el commit $($shaLocal.Substring(0,7))..."
+    git checkout --orphan gh-pages 2>$null
+    git reset 2>$null
+    $htmlFinal | Set-Content index.html -Encoding UTF8
+    git add -f index.html
+    git commit -m "Deploy web ($(Get-Date -Format 'dd/MM HH:mm'))" 2>$null
+    $pushPages = git push origin gh-pages --force 2>&1
+    git checkout main -f 2>$null
+    Remove-Item index.html, bundle.js -ErrorAction SilentlyContinue
+    if ($LASTEXITCODE -ne 0) { Registrar-Error "GIT PUSH GH-PAGES" ($pushPages | Out-String); return }
 
-    $desplegado = $false
-    for ($i = 1; $i -le 30; $i++) {
-        Start-Sleep -Seconds 2
-        $pct = [math]::Min(95, 70 + $i)
-        Barra $pct "Verificando servidor GitHub Pages ($($i*2)s)..."
-        try {
-            $apiUrl = "https://" + "https://github.com" + $u + "/" + $r + "/pages/builds"
-            $builds = Invoke-RestMethod -Uri $apiUrl -Headers @{ "User-Agent" = "PowerShell" } -ErrorAction Stop
-            $ultimo = $builds[0]
-            if ($ultimo.status -eq "errored") {
-                Registrar-Error "SERVIDOR GITHUB PAGES" ($ultimo.error.message | Out-String)
-                return
-            }
-            if ($ultimo.commit -eq $shaLocal -and $ultimo.status -eq "built") {
-                $desplegado = $true
-                break
-            }
-        } catch {}
-    }
-
-    Barra 100 "¡Pagina actualizada en vivo!"
-    Write-Host "`n`n✅ ¡DESPLIEGUE CONFIRMADO AL 100% EN LA WEB!" -ForegroundColor Green
-    Write-Host "🌐 Enlace en vivo: $web`n" -ForegroundColor Cyan
+    Barra 100 "¡Publicado en vivo!"
+    Write-Host "`n`n✅ ¡TODO ACTUALIZADO (TypeScript + GitHub Pages)!" -ForegroundColor Green
+    Write-Host "🌐 Enlace: $web`n" -ForegroundColor Cyan
     Pause
 }
 
@@ -186,3 +175,4 @@ try {
 } finally {
     [Console]::CursorVisible = $true
 }
+
