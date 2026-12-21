@@ -4,11 +4,11 @@ interface Dia { n: number; nm: string; b: string; m: string; a: string; }
 const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const PERSONAS: Persona[] = [{ k: 'b', n: 'BRAK' }, { k: 'm', n: 'MARVIN' }, { k: 'a', n: 'ANDRIU' }];
 const MOMENTOS = [
-  { ini: 5, fin: 12, e: '🌅', t: 'Mañana: Lava tu plato y vaso después del desayuno.' },
-  { ini: 12, fin: 18, e: '☀️', t: 'Tarde: Toca limpiar cocina, baños y pisos.' },
-  { ini: 18, fin: 22, e: '🌙', t: 'Noche: Cena, limpiar sala y botar la basura juntos.' },
-  { ini: 22, fin: 24, e: '🌜', t: 'Antes de dormir: Revisar que no queden platos sucios.' },
-  { ini: 0, fin: 5, e: '🌜', t: 'Madrugada: Hora de descansar.' }
+  { ini: 5, fin: 12, e: '🌅', t: 'Mañana: Lava tu plato después del desayuno' },
+  { ini: 12, fin: 18, e: '☀️', t: 'Tarde: Toca cocina, baños y pisos' },
+  { ini: 18, fin: 22, e: '🌙', t: 'Noche: Cena, sala y botar basura juntos' },
+  { ini: 22, fin: 24, e: '🌜', t: 'Noche: Revisar que no queden platos sucios' },
+  { ini: 0, fin: 5, e: '🌜', t: 'Madrugada: Hora de descansar' }
 ];
 const BASURA = '🚮 Botar basura en la noche (todos)';
 const DATA: Dia[] = [
@@ -58,19 +58,20 @@ const actualizar = () => {
   const dd = DATA.find(d => d.n === hoy)!;
   $('hoyTag').textContent = dd.nm;
   $('hoyList').innerHTML = PERSONAS.map(p => {
-    const items = getLista(dd, p.k).map(t => `<div class="mini-tarea">${t}</div>`).join('');
-    return `<div class="hoy-item"><span class="hoy-name">${p.n}</span><div class="hoy-tasks">${items}</div></div>`;
+    const lista = getLista(dd, p.k);
+    const items = lista.map(t => `<div class="mini-tarea">${t}</div>`).join('');
+    return `<div class="hoy-item"><div class="hoy-person-head"><span class="hoy-name">${p.n}</span><span class="hoy-count">${lista.length} tareas</span></div><div class="hoy-tasks">${items}</div></div>`;
   }).join('');
 
   const act = PERSONAS.flatMap(p => T_HOR.filter(([k, , ini, dur]) => getLista(dd, p.k).join(' ').includes(k) && minA >= ini && minA < ini + dur).map(([, label, ini, dur]) => ({ label, persona: p.n, key: p.k, fin: ini + dur, rest: ini + dur - minA })));
   const keys = new Set(act.map(a => a.key));
 
   $('alertBox').classList.toggle('vacio', !act.length);
-  $('alertTitle').textContent = act.length ? 'Zonas ocupadas ahora' : 'Todo libre ahora';
+  $('alertTitle').textContent = act.length ? 'Ocupado ahora' : 'Todo libre ahora';
   $('alertTip').style.display = act.length ? 'block' : 'none';
   $('alertList').innerHTML = act.length
-    ? act.map(a => `<div class="alert-item"><span class="alert-zona">${a.label}</span><span class="alert-quien">→ ${a.persona}</span><span class="alert-time">Faltan ${a.rest} min</span></div>`).join('')
-    : `<div class="alert-vacio-msg">Nadie está limpiando ninguna zona ahorita.</div>`;
+    ? act.map(a => `<span class="alert-item"><strong>${a.label}</strong> (${a.persona}) <span class="alert-time">${a.rest}m</span></span>`).join('')
+    : `Nadie está limpiando ninguna zona ahorita`;
 
   document.querySelectorAll('tbody tr').forEach(tr => {
     const esHoy = +(tr as HTMLElement).dataset.dia! === hoy;
