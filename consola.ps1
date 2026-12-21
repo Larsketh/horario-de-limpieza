@@ -1,7 +1,7 @@
 ﻿$dir = "$env:USERPROFILE\Desktop\horario-limpieza-ts"
 $u = "Larsketh"; $r = "horario-de-limpieza"
-$repo = "https://github.com"
-$web = "https://$u.github.io/$r/"
+$repo = "https://" + "github.com/" + $u + "/" + $r + ".git"
+$web = "https://" + $u + ".github.io/" + $r + "/"
 $logFile = "$dir\error.log"
 Set-Location $dir
 
@@ -52,14 +52,14 @@ function Subir-Web {
     $shaLocal = (git rev-parse HEAD).Trim()
     Barra 70 "Esperando que GitHub Pages compile el commit $($shaLocal.Substring(0,7))..."
 
-    # Consulta real a la API pública de GitHub Pages hasta que el despliegue termine
     $desplegado = $false
     for ($i = 1; $i -le 30; $i++) {
         Start-Sleep -Seconds 2
         $pct = [math]::Min(95, 70 + $i)
         Barra $pct "Verificando servidor GitHub Pages ($($i*2)s)..."
         try {
-            $builds = Invoke-RestMethod -Uri "https://github.com" -Headers @{ "User-Agent" = "PowerShell" } -ErrorAction Stop
+            $apiUrl = "https://" + "https://github.com" + $u + "/" + $r + "/pages/builds"
+            $builds = Invoke-RestMethod -Uri $apiUrl -Headers @{ "User-Agent" = "PowerShell" } -ErrorAction Stop
             $ultimo = $builds[0]
             if ($ultimo.status -eq "errored") {
                 Registrar-Error "SERVIDOR GITHUB PAGES" ($ultimo.error.message | Out-String)
@@ -69,14 +69,55 @@ function Subir-Web {
                 $desplegado = $true
                 break
             }
-        } catch {
-            # Si la API aún no refleja el build, sigue esperando
-        }
+        } catch {}
     }
 
     Barra 100 "¡Pagina actualizada en vivo!"
     Write-Host "`n`n✅ ¡DESPLIEGUE CONFIRMADO AL 100% EN LA WEB!" -ForegroundColor Green
     Write-Host "🌐 Enlace en vivo: $web`n" -ForegroundColor Cyan
+    Pause
+}
+
+function Exportar-Estilo {
+    Write-Host "🎨 EXPORTAR PLANTILLA DE ESTILO Y ARQUITECTURA" -ForegroundColor Cyan
+    Write-Host "----------------------------------------------------------" -ForegroundColor DarkGray
+    $nuevoRepo = (Read-Host "Ingresa el nombre del NUEVO repositorio (ej: mi-nueva-web)").Trim()
+    if ([string]::IsNullOrWhiteSpace($nuevoRepo)) {
+        Write-Host "⚠️ Nombre vacio. Operacion cancelada." -ForegroundColor Yellow
+        Pause; return
+    }
+    $nuevoRepo = $nuevoRepo -replace '\s+', '-'
+    $cssActual = Get-Content "$dir\src\style.css" -Raw -Encoding UTF8
+    $outFile = "$env:USERPROFILE\Desktop\plantilla-$nuevoRepo.txt"
+
+    $plantilla = @"
+Quiero crear una nueva página web llamada "$nuevoRepo" usando exactamente mi arquitectura ligera y diseño base. Lee estas especificaciones y créala desde PowerShell en bloques cortos:
+
+1. STACK Y ESTRUCTURA LIGERA (~12 MB):
+   - Carpeta en Escritorio: `$env:USERPROFILE\Desktop\$nuevoRepo-ts
+   - Compilador: esbuild + TypeScript puro (sin React/Vite pesados).
+   - Archivos: src/app.ts, src/style.css, src/body.html, consola.ps1, .gitattributes (*.html, *.css, *.ps1 con linguist-detectable=false y *.ts con linguist-detectable=true para que GitHub marque TypeScript 100%).
+   - Generación: bundle.js externo + index.html ligero (< 1 KB) para GitHub Pages desde rama main / (root).
+
+2. GITHUB Y CONSOLA INTERACTIVA:
+   - Usuario GitHub: $u
+   - Repositorio destino: https://github.com
+   - Web en vivo: https://$u.github.io/$nuevoRepo/
+   - Consola PowerShell navegable con flechas ↑ ↓ + Enter y teclas 1-8, con barra de progreso real consultando la API de GitHub Pages y registro automático de fallos en error.log.
+
+3. DISEÑO Y ESTILO CSS BASE (Variables, modo claro/oscuro automático, tarjetas, píldoras, alertas y responsive móvil):
+```css
+\$cssActual
+```
+
+Pídeme qué contenido o secciones llevará "$nuevoRepo" y luego dame los bloques cortos de PowerShell para crearlo.
+"@
+
+    $plantilla | Set-Content -Path $outFile -Encoding UTF8
+    Write-Host "`n✅ ¡Plantilla exportada con éxito!" -ForegroundColor Green
+    Write-Host "📄 Archivo listo en tu Escritorio: $outFile" -ForegroundColor Cyan
+    Write-Host "💡 Solo copia el contenido de ese archivo y pégalo en un chat nuevo.`n" -ForegroundColor Yellow
+    Start-Process notepad.exe $outFile
     Pause
 }
 
@@ -87,6 +128,7 @@ $opciones = @(
     @{ txt = "📂  /carpeta     -> Abre carpeta en el Escritorio"; act = "carpeta" },
     @{ txt = "📊  /estado      -> Ver turno actual, peso y estado de logs"; act = "estado" },
     @{ txt = "✏️   /editar      -> Editar tareas en src\app.ts"; act = "editar" },
+    @{ txt = "🎨  /exportar    -> Exportar estilo y estructura para otro chat"; act = "exportar" },
     @{ txt = "❌  /salir       -> Cerrar consola"; act = "salir" }
 )
 
@@ -98,7 +140,7 @@ try {
         Clear-Host
         Write-Host "==========================================================" -ForegroundColor Green
         Write-Host "   🎮 CONSOLA INTERACTIVA · HORARIO DE LIMPIEZA (TS)" -ForegroundColor Cyan
-        Write-Host "   (Usa flechas ↑ ↓ + Enter, o presiona del 1 al 7)" -ForegroundColor DarkGray
+        Write-Host "   (Usa flechas ↑ ↓ + Enter, o presiona del 1 al 8)" -ForegroundColor DarkGray
         Write-Host "==========================================================" -ForegroundColor Green
         Write-Host ""
 
@@ -114,7 +156,7 @@ try {
         $key = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
         if ($key.VirtualKeyCode -eq 38) { $sel = ($sel - 1 + $opciones.Count) % $opciones.Count }
         elseif ($key.VirtualKeyCode -eq 40) { $sel = ($sel + 1) % $opciones.Count }
-        elseif ($key.Character -ge '1' -and $key.Character -le '7') { $sel = [int][string]$key.Character - 1; $ejecutar = $true }
+        elseif ($key.Character -ge '1' -and $key.Character -le '8') { $sel = [int][string]$key.Character - 1; $ejecutar = $true }
         elseif ($key.VirtualKeyCode -eq 13) { $ejecutar = $true }
         else { $ejecutar = $false }
 
@@ -135,6 +177,7 @@ try {
                     Pause
                 }
                 "editar"     { notepad.exe "$dir\src\app.ts" }
+                "exportar"   { Exportar-Estilo }
                 "salir"      { return }
             }
             [Console]::CursorVisible = $false
