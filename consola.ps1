@@ -30,112 +30,84 @@ function Compilar-Local {
 }
 
 function Subir-Web {
-    Write-Host "Desplegando a GitHub (main=TS / gh-pages=Web)...`n" -ForegroundColor Yellow
-    Barra 20 "Compilando TypeScript..."
-    if (-not (Compilar-Local)) { return }
+    Write-Host "Sincronizando con GitHub y verificando servidor en vivo...`n" -ForegroundColor Yellow
 
-    Barra 45 "Subiendo codigo fuente TypeScript (main)..."
+    # Fase 1: Compilacion local (0% -> 20%)
+    Barra 10 "Compilando TypeScript (esbuild)..."
+    if (-not (Compilar-Local)) { return }
+    Barra 20 "TypeScript compilado correctamente"
+
+    # Fase 2: Subida codigo fuente a main (20% -> 45%)
+    Barra 30 "Subiendo codigo fuente a rama main..."
     git add .gitignore tsconfig.json src\app.ts consola.ps1 package.json 2>$null
-    git commit -m "Actualizar TS ($(Get-Date -Format 'dd/MM HH:mm'))" 2>$null
+    git commit -m "Actualizar TS ($(Get-Date -Format 'dd/MM HH:mm:ss'))" 2>$null
     $pushMain = git push origin main --force 2>&1
     if ($LASTEXITCODE -ne 0) { Registrar-Error "GIT PUSH MAIN" ($pushMain | Out-String); return }
+    Barra 45 "Codigo fuente sincronizado en GitHub (main)"
 
-    Barra 70 "Publicando web compilada en gh-pages..."
+    # Fase 3: Publicacion web en gh-pages (45% -> 65%)
+    Barra 55 "Subiendo web compilada a rama gh-pages..."
     $htmlFinal = Get-Content index.html -Raw -Encoding UTF8
-    git branch -D gh-pages 2>$null; git branch -D gh-pages 2>$null; git checkout --orphan gh-pages 2>$null
+    git branch -D gh-pages 2>$null
+    git checkout --orphan gh-pages 2>$null
     git reset 2>$null
     $htmlFinal | Set-Content index.html -Encoding UTF8
     git add -f index.html
-    git commit -m "Deploy web ($(Get-Date -Format 'dd/MM HH:mm'))" 2>$null
+    git commit -m "Deploy web ($(Get-Date -Format 'dd/MM HH:mm:ss'))" 2>$null
+    $shaWeb = (git rev-parse HEAD).Trim()
     $pushPages = git push origin gh-pages --force 2>&1
     git checkout main -f 2>$null
     Remove-Item index.html -ErrorAction SilentlyContinue
     if ($LASTEXITCODE -ne 0) { Registrar-Error "GIT PUSH GH-PAGES" ($pushPages | Out-String); return }
+    Barra 65 "Commit $($shaWeb.Substring(0,7)) recibido por GitHub"
 
-    Barra 100 "Publicado en vivo"
-    Write-Host "`n`nTODO ACTUALIZADO (TypeScript + GitHub Pages)" -ForegroundColor Green
+    # Fase 4: Verificacion real con baja latencia y ping hasta que este en vivo (65% -> 99%)
+    $apiBuilds = "https://" + "https://github.com" + $u + "/" + $r + "/pages/builds"
+    $enVivo = $false
+    $pct = 66
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+
+    for ($i = 1; $i -le 60; $i++) {
+        $pingSw = [System.Diagnostics.Stopwatch]::StartNew()
+        try {
+            $builds = Invoke-RestMethod -Uri $apiBuilds -Headers @{ "User-Agent" = "PowerShell" } -TimeoutSec 3 -ErrorAction Stop
+            $pingSw.Stop()
+            $ms = $pingSw.ElapsedMilliseconds
+            $ultimo = $builds[0]
+
+            if ($ultimo.status -eq "errored") {
+                Registrar-Error "SERVIDOR GITHUB PAGES" ($ultimo.error.message | Out-String)
+                return
+            }
+            if ($ultimo.commit -eq $shaWeb -and $ultimo.status -eq "built") {
+                # Verifica respuesta HTTP directa de la pagina en vivo
+                $res = Invoke-WebRequest -Uri "$web`?nocache=$($shaWeb.Substring(0,7))" -Method Head -UseBasicParsing -TimeoutSec 3 -ErrorAction SilentlyContinue
+                if ($res.StatusCode -eq 200) {
+                    $enVivo = $true
+                    break
+                }
+            }
+            if ($pct -lt 98) { $pct++ }
+            Barra $pct "Compilando en GitHub Pages... (Ping: ${ms}ms | $($sw.Elapsed.TotalSeconds.ToString('0.0'))s)"
+        } catch {
+            $pingSw.Stop()
+            if ($pct -lt 98) { $pct++ }
+            Barra $pct "Esperando respuesta de GitHub... ($($sw.Elapsed.TotalSeconds.ToString('0.0'))s)"
+        }
+        Start-Sleep -Milliseconds 600
+    }
+    $sw.Stop()
+
+    if ($enVivo) {
+        Barra 100 "CONFIRMADO EN VIVO (${ms}ms | Total: $($sw.Elapsed.TotalSeconds.ToString('0.0'))s)"
+        Write-Host "`n`nLISTO: Tu pagina ya esta actualizada en vivo sin esperar mas." -ForegroundColor Green
+    } else {
+        Barra 99 "Tiempo de espera agotado, revisa tu conexion o GitHub"
+        Write-Host "`n`nSubido a GitHub, pero la verificacion en vivo tardo mas de lo normal." -ForegroundColor Yellow
+    }
     Write-Host "Enlace: $web`n" -ForegroundColor Cyan
     Pause
 }
-
-function Importar-Plantilla {
-    Write-Host "IMPORTAR PLANTILLA DE CONSOLA (.TXT)" -ForegroundColor Cyan
-    Write-Host "----------------------------------------------------------" -ForegroundColor DarkGray
-    Add-Type -AssemblyName System.Windows.Forms
-    $dialog = New-Object System.Windows.Forms.OpenFileDialog
-    $dialog.Title = "Selecciona la plantilla oficial (.txt)"
-    $dialog.Filter = "Archivos de texto (*.txt)|*.txt"
-    $dialog.InitialDirectory = "$env:USERPROFILE\Desktop"
-
-    if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-        $rutaTxt = $dialog.FileName
-        if ([System.IO.Path]::GetExtension($rutaTxt).ToLower() -ne ".txt") {
-            Write-Host "`nERROR: Introducir la plantilla correcta de la consola de PowerShell." -ForegroundColor Red
-            Pause; return
-        }
-        $contenido = Get-Content -Path $rutaTxt -Raw -Encoding UTF8
-        $clave = "[KEY: LRSK9-PS26X-TS88V-GH41P-WIN01]"
-        if ([string]::IsNullOrWhiteSpace($contenido) -or ($contenido -notmatch [regex]::Escape($clave))) {
-            Write-Host "`nERROR: Introducir la plantilla correcta de la consola de PowerShell." -ForegroundColor Red
-            Write-Host "Clave de activacion invalida o ausente.`n" -ForegroundColor Yellow
-            Pause; return
-        }
-        $contenido | Set-Clipboard
-        $clipOk = Get-Clipboard -Raw -ErrorAction SilentlyContinue
-        if ($clipOk -match [regex]::Escape($clave)) {
-            Write-Host "`nCARGADO CON EXITO" -ForegroundColor Green
-            Write-Host "Clave verificada: $clave" -ForegroundColor Cyan
-            Write-Host "Archivo leido: $(Split-Path $rutaTxt -Leaf)`n" -ForegroundColor White
-        }
-    }
-    Pause
-}
-
-function Ejecutar-Portapapeles {
-    Write-Host "EJECUTAR BLOQUES DEL PORTAPAPELES (MODO CLIC DERECHO / ENTER)" -ForegroundColor Cyan
-    Write-Host "------------------------------------------------------------------" -ForegroundColor DarkGray
-    Write-Host "  1. Copia el bloque en el chat." -ForegroundColor Gray
-    Write-Host "  2. Haz [CLIC DERECHO] aqui (o presiona [ENTER]) para ejecutarlo." -ForegroundColor Gray
-    Write-Host "  3. Presiona [ESC] para volver al menu principal.`n" -ForegroundColor Gray
-
-    $contador = 1
-    while ($true) {
-        Write-Host "Bloque #$contador listo -> [CLIC DERECHO] o [ENTER] para ejecutar | [ESC] Salir... " -NoNewline -ForegroundColor Yellow
-        while ([Console]::KeyAvailable) { [void][Console]::ReadKey($true) }
-        $k = [Console]::ReadKey($true)
-        if ($k.Key -eq 'Escape') { Write-Host ""; break }
-        
-        # Si fue clic derecho (pega texto rapido), vacia el resto del bufer de pegado
-        Start-Sleep -Milliseconds 40
-        while ([Console]::KeyAvailable) { [void][Console]::ReadKey($true) }
-        Write-Host ""
-
-        $codigo = Get-Clipboard -Raw -ErrorAction SilentlyContinue
-        if ([string]::IsNullOrWhiteSpace($codigo)) {
-            Write-Host "⚠️ El portapapeles esta vacio. Copia un bloque primero.`n" -ForegroundColor Yellow
-            continue
-        }
-        Write-Host "Ejecutando Bloque #$contador...`n" -ForegroundColor Cyan
-        try {
-            Set-Location $dir
-            Invoke-Expression $codigo
-            Write-Host "`n✅ Bloque #$contador cargado y ejecutado con exito.`n" -ForegroundColor Green
-            $contador++
-        } catch {
-            Registrar-Error "COMANDO PORTAPAPELES (Bloque #$contador)" ($_.Exception.Message)
-            break
-        }
-    }
-}
-function Exportar-Estilo {
-    $outFile = "$env:USERPROFILE\Desktop\plantilla-consola.txt"
-    $texto = "[KEY: LRSK9-PS26X-TS88V-GH41P-WIN01]`nQuiero crear un nuevo proyecto web usando exactamente mi interfaz de consola interactiva en PowerShell y mi arquitectura ligera en TypeScript.`n`nINSTRUCCIÓN PARA EL ASISTENTE:`n1. Pregúntame primero el nombre exacto del nuevo repositorio y qué contenido/funciones llevará la página, y TÚ escribirás y rellenarás ese nombre exacto en lugar de `"**************************************`" en todos los scripts y URLs.`n2. Usa estas especificaciones exactas y entrégame los bloques cortos de PowerShell:`n`n- DATOS DEL PROYECTO:`n  * Carpeta en Escritorio: `$env:USERPROFILE\Desktop\`"**************************************`"-ts`n  * Repositorio GitHub: https://github.com`"**************************************`".git`n  * Web en vivo (GitHub Pages): https://github.io`"**************************************`"/`n  * API de verificación real: https://github.com`"**************************************`"/pages/builds`n`n- INTERFAZ DE CONSOLA INTERACTIVA EN POWERSHELL (consola.ps1):`n  * Menú navegable con flechas ↑ ↓ + Enter y teclas numéricas (opción activa iluminada en fondo verde y cursor oculto).`n  * Barra de progreso visual en tiempo real ([██████████░░░░░░░░░░] %) que consulta la API de GitHub Pages hasta confirmar status == `"built`".`n  * Detector automático de errores: si falla compilación, git o GitHub Pages, sobrescribe siempre el archivo error.log (borrando el anterior) y lo abre en Notepad.`n  * Incluir también las opciones /importar (validando [KEY: LRSK9-PS26X-TS88V-GH41P-WIN01]), /comandos (ejecutar portapapeles) y /exportar dentro del menú.`n  * Crear comando directo sin espacios en `$PROFILE y mantener el detector de comandos desconocidos estilo Minecraft.`n`n- ARQUITECTURA LIGERA TYPESCRIPT + GITHUB PAGES (~12 MB):`n  * Compilador: esbuild + TypeScript puro (sin React/Vite pesados).`n  * Rama main: 100% TypeScript puro (src/app.ts, tsconfig.json, package.json, consola.ps1, .gitignore).`n  * Rama gh-pages: contiene únicamente el index.html compilado y minificado."
-    Set-Content -Path $outFile -Value $texto -Encoding UTF8
-    Write-Host "`nPlantilla segura exportada en: $outFile`n" -ForegroundColor Green
-    Start-Process notepad.exe $outFile
-    Pause
-}
-
 $opciones = @(
     @{ txt = "/actualizar  -> Compila TS, sube y verifica con barra real"; act = "actualizar" },
     @{ txt = "/importar    -> Leer e importar plantilla .txt verificada"; act = "importar" },
@@ -185,6 +157,7 @@ try {
         }
     }
 } finally { [Console]::CursorVisible = $true }
+
 
 
 
