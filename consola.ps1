@@ -4,12 +4,8 @@ $web = "https://Larsketh.github.io/horario-de-limpieza/"
 Set-Location $dir
 
 function Compilar {
-    npx.cmd esbuild src\app.ts --bundle --minify --outfile=src\bundle.js
-    $css = Get-Content src\style.css -Raw -Encoding UTF8
-    $body = Get-Content src\body.html -Raw -Encoding UTF8
-    $js = Get-Content src\bundle.js -Raw -Encoding UTF8
-    "<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Horario de Limpieza – Casa Familiar</title><style>$css</style></head><body>$body<script>$js</script></body></html>" | Set-Content index.html -Encoding UTF8
-    Remove-Item src\bundle.js -ErrorAction SilentlyContinue
+    npx.cmd esbuild src\app.ts --bundle --minify --outfile=bundle.js
+    "<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Horario de Limpieza – Casa Familiar</title><link rel='stylesheet' href='src/style.css'></head><body>$(Get-Content src\body.html -Raw -Encoding UTF8)<script src='bundle.js'></script></body></html>" | Set-Content index.html -Encoding UTF8
 }
 
 function Subir-Web {
@@ -83,4 +79,5 @@ try {
 } finally {
     [Console]::CursorVisible = $true
 }
+
 
