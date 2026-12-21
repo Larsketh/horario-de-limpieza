@@ -34,14 +34,22 @@ const fmtHora = (h: number, m: number) => `${h % 12 || 12}:${String(m).padStart(
 const getTareasDia = (d: Dia, k: Persona['k']) => d[k].split(' · ').map(x => x.trim()).filter(Boolean);
 const getListaHoy = (d: Dia, k: Persona['k']) => [...getTareasDia(d, k), BASURA];
 
+const tagColor = (t: string) => {
+  if (/🍳|🔥|🧊|🧼/.test(t)) return 'tag-cocina';
+  if (/🚿|🪟/.test(t)) return 'tag-bano';
+  if (/🧹|🐾|🪜|🏡|🧽/.test(t)) return 'tag-pisos';
+  if (/🚮/.test(t)) return 'tag-basura';
+  return 'tag-orden';
+};
+
 const build = () => {
   let tHtml = '', cHtml = '';
   DATA.forEach(d => {
     const corto = d.nm.slice(0, 3);
-    tHtml += `<tr data-dia="${d.n}"><td class="dia" title="${d.nm}"><span class="dia-letras">${corto}</span></td>`;
+    tHtml += `<tr data-dia="${d.n}"><td class="dia" title="${d.nm}"><span class="dia-badge">${corto}</span></td>`;
     cHtml += `<div class="card" data-dia="${d.n}"><div class="card-head"><span>${d.nm}</span><span class="badge-hoy" style="display:none">HOY</span></div>`;
     PERSONAS.forEach(p => {
-      const h = getTareasDia(d, p.k).map(t => `<span class="tarea-linea">${t}</span>`).join('');
+      const h = getTareasDia(d, p.k).map(t => `<span class="tarea-linea ${tagColor(t)}">${t}</span>`).join('');
       tHtml += `<td class="${p.k}" data-original="${h.replace(/"/g, '&quot;')}">${h}</td>`;
       cHtml += `<div class="persona" data-key="${p.k}" data-original="${h.replace(/"/g, '&quot;')}"><span class="nombre">${p.n}</span>${h}</div>`;
     });
@@ -61,7 +69,7 @@ const actualizar = () => {
   $('hoyTag').textContent = dd.nm;
   $('hoyList').innerHTML = PERSONAS.map(p => {
     const lista = getListaHoy(dd, p.k);
-    const items = lista.map(t => `<div class="mini-tarea">${t}</div>`).join('');
+    const items = lista.map(t => `<div class="mini-tarea ${tagColor(t)}">${t}</div>`).join('');
     return `<div class="hoy-item"><div class="hoy-person-head"><span class="hoy-name">${p.n}</span><span class="hoy-count">${lista.length} tareas</span></div><div class="hoy-tasks">${items}</div></div>`;
   }).join('');
 
