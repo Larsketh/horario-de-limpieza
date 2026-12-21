@@ -1,5 +1,5 @@
 ﻿$dir = "$env:USERPROFILE\Desktop\horario-limpieza-ts"
-$repo = "https://github.com"
+$repo = "https://github.com/Larsketh/horario-de-limpieza.git"
 $web = "https://Larsketh.github.io/horario-de-limpieza/"
 Set-Location $dir
 
@@ -47,6 +47,7 @@ while (($c = (Read-Host "`nHorario Limpieza >").Trim().ToLower()) -ne "/salir") 
         default       { Write-Host "⚠️ Usa: /actualizar, /web, /abrir, /carpeta, /estado, /editar o /salir" -ForegroundColor Red }
     }
 }
+
 
 
 
