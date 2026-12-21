@@ -103,3 +103,5 @@ const actualizar = () => {
 };
 
 build(); actualizar(); setInterval(actualizar, 30000);
+
+// TS build

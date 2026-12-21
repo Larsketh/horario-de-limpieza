@@ -1,3 +1,4 @@
-﻿bundle.js linguist-generated
-*.css linguist-generated
+﻿*.html linguist-vendored
+*.css linguist-vendored
 *.ps1 linguist-vendored
+bundle.js linguist-vendored
