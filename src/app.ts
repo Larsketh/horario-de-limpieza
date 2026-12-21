@@ -145,7 +145,7 @@ build(); actualizar(); setInterval(actualizar, 30000);
 const cargarHtml2Canvas = (): Promise<any> => new Promise((res, rej) => {
   if ((window as any).html2canvas) return res((window as any).html2canvas);
   const s = document.createElement('script');
-  s.src = 'https://cloudflare.com';
+  s.src = 'https://https://cloudflare.com';
   s.onload = () => res((window as any).html2canvas);
   s.onerror = rej;
   document.head.appendChild(s);
@@ -176,3 +176,4 @@ if (btnDl) {
     }
   };
 }
+
