@@ -48,3 +48,4 @@ while (($c = (Read-Host "`nHorario Limpieza >").Trim().ToLower()) -ne "/salir") 
     }
 }
 
+
