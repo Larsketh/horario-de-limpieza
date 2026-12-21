@@ -7,7 +7,10 @@ Set-Location $dir
 function Barra($pct, $msg) {
     $lleno = [math]::Floor($pct / 5)
     $bar = ("█" * $lleno) + ("░" * (20 - $lleno))
-    Write-Host "`r  [$bar] $pct% - $msg          " -NoNewline -ForegroundColor Cyan
+    $anchoMax = [math]::Max(40, [Console]::WindowWidth - 2)
+    $texto = "  [$bar] $pct% - $msg"
+    if ($texto.Length -gt $anchoMax) { $texto = $texto.Substring(0, $anchoMax) }
+    Write-Host ("`r" + $texto.PadRight($anchoMax)) -NoNewline -ForegroundColor Cyan
 }
 
 function Registrar-Error($paso, $detalle) {
@@ -43,11 +46,11 @@ function Subir-Web {
     Barra 55 "Publicando en gh-pages..."
     $tagVer = "VER_" + (Get-Date -Format "yyyyMMddHHmmss")
     $htmlFinal = (Get-Content index.html -Raw -Encoding UTF8) + "<!-- $tagVer -->"
-    git branch -D gh-pages 2>$null; git checkout --orphan gh-pages 2>$null; git reset 2>$null
+    git branch -D gh-pages >$null 2>&1; git checkout --orphan gh-pages >$null 2>&1; git reset >$null 2>&1
     $htmlFinal | Set-Content index.html -Encoding UTF8
-    git add -f index.html; git commit -m "Deploy $tagVer" 2>$null
+    git add -f index.html >$null 2>&1; git commit -m "Deploy $tagVer" >$null 2>&1
     $pushPages = git push origin gh-pages --force 2>&1
-    git checkout main -f 2>$null; Remove-Item index.html -ErrorAction SilentlyContinue
+    git checkout main -f >$null 2>&1; Remove-Item index.html -ErrorAction SilentlyContinue
     if ($LASTEXITCODE -ne 0) { Registrar-Error "GIT PUSH GH-PAGES" ($pushPages | Out-String); return }
 
     Barra 65 "Esperando que el servidor sirva $tagVer..."
@@ -123,6 +126,8 @@ try {
         }
     }
 } finally { [Console]::CursorVisible = $true }
+
+
 
 
 
