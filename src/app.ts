@@ -141,3 +141,38 @@ const actualizar = () => {
 };
 
 build(); actualizar(); setInterval(actualizar, 30000);
+
+const cargarHtml2Canvas = (): Promise<any> => new Promise((res, rej) => {
+  if ((window as any).html2canvas) return res((window as any).html2canvas);
+  const s = document.createElement('script');
+  s.src = 'https://cloudflare.com';
+  s.onload = () => res((window as any).html2canvas);
+  s.onerror = rej;
+  document.head.appendChild(s);
+});
+
+const btnDl = document.getElementById('btnDescargar') as HTMLButtonElement | null;
+if (btnDl) {
+  btnDl.onclick = async () => {
+    const tabla = document.querySelector('.tabla-wrap') as HTMLElement;
+    if (!tabla) return;
+    const txtOrig = btnDl.textContent;
+    btnDl.disabled = true;
+    btnDl.textContent = '⏳ Generando...';
+    tabla.classList.add('capturando');
+    try {
+      const h2c = await cargarHtml2Canvas();
+      const canvas = await h2c(tabla, { backgroundColor: '#18191c', scale: 2, useCORS: true });
+      const link = document.createElement('a');
+      link.download = 'Horario-Limpieza-Casa-Familiar.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch {
+      alert('No se pudo generar la imagen. Revisa tu conexión a internet.');
+    } finally {
+      tabla.classList.remove('capturando');
+      btnDl.disabled = false;
+      btnDl.textContent = txtOrig;
+    }
+  };
+}
