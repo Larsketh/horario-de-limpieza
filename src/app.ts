@@ -4,28 +4,63 @@ interface Dia { n: number; nm: string; b: string; m: string; a: string; }
 const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const PERSONAS: Persona[] = [{ k: 'b', n: 'BRAK' }, { k: 'm', n: 'MARVIN' }, { k: 'a', n: 'ANDRIU' }];
 const MOMENTOS = [
-  { ini: 5, fin: 12, e: '🌅', t: 'Mañana: Lava tu plato después del desayuno' },
-  { ini: 12, fin: 18, e: '☀️', t: 'Tarde: Toca cocina, baños y pisos' },
-  { ini: 18, fin: 22, e: '🌙', t: 'Noche: Cena, sala y botar basura juntos' },
-  { ini: 22, fin: 24, e: '🌜', t: 'Noche: Revisar que no queden platos sucios' },
+  { ini: 5, fin: 12, e: '🌅', t: 'Mañana: Lava tu plato y vaso después del desayuno' },
+  { ini: 12, fin: 18, e: '☀️', t: 'Tarde (Pisco): Haz primero las tareas 🔴 para evitar calor y moscas' },
+  { ini: 18, fin: 22, e: '🌙', t: 'Noche: Cena, limpiar sala y botar la basura juntos' },
+  { ini: 22, fin: 24, e: '🌜', t: 'Antes de dormir: Sin platos sucios ni agua empozada' },
   { ini: 0, fin: 5, e: '🌜', t: 'Madrugada: Hora de descansar' }
 ];
-const BASURA = '🚮 Botar basura en la noche (todos)';
+const BASURA = '🔴 🚮 Botar basura en la noche (todos)';
 const DATA: Dia[] = [
-  { n:1, nm:'LUNES', b:'🍳 Lavar ollas del almuerzo · 🚿 Limpiar baño 1er piso · 🧹 Barrer y trapear cocina · 🧊 Limpiar refrigerador', m:'🍳 Lavar ollas de la cena · 🚿 Limpiar baño 2do piso · 🧹 Barrer y trapear sala · 🪟 Limpiar ventanas sala', a:'🔥 Limpiar estufa · 🐾 Limpiar patio cocina · 🧼 Limpiar mesa y sillas · 🪜 Barrer y trapear escaleras' },
-  { n:2, nm:'MARTES', b:'🔥 Limpiar estufa · 🐾 Limpiar patio cocina · 🧼 Limpiar mesa y sillas · 🗄️ Ordenar mesas de cocina', m:'🍳 Lavar ollas del almuerzo · 🚿 Limpiar baño 1er piso · 🧹 Barrer y trapear cocina · 🏡 Limpiar exterior', a:'🍳 Lavar ollas de la cena · 🚿 Limpiar baño 2do piso · 🧹 Barrer y trapear sala · 🧽 Limpiar 3er piso' },
-  { n:3, nm:'MIÉRCOLES', b:'🍳 Lavar ollas de la cena · 🚿 Limpiar baño 2do piso · 🧹 Barrer y trapear sala · 🪟 Limpiar ventanas sala', m:'🔥 Limpiar estufa · 🐾 Limpiar patio cocina · 🧼 Limpiar mesa y sillas · 🧊 Limpiar refrigerador', a:'🍳 Lavar ollas del almuerzo · 🚿 Limpiar baño 1er piso · 🧹 Barrer y trapear cocina · 🗄️ Ordenar mesas de cocina' },
-  { n:4, nm:'JUEVES', b:'🍳 Lavar ollas del almuerzo · 🚿 Limpiar baño 1er piso · 🧹 Barrer y trapear cocina · 🪜 Barrer y trapear escaleras', m:'🍳 Lavar ollas de la cena · 🚿 Limpiar baño 2do piso · 🧹 Barrer y trapear sala · 🧽 Limpiar 3er piso', a:'🔥 Limpiar estufa · 🐾 Limpiar patio cocina · 🧼 Limpiar mesa y sillas · 🧊 Limpiar refrigerador' },
-  { n:5, nm:'VIERNES', b:'🔥 Limpiar estufa · 🐾 Limpiar patio cocina · 🧼 Limpiar mesa y sillas · 🏡 Limpiar exterior', m:'🍳 Lavar ollas del almuerzo · 🚿 Limpiar baño 1er piso · 🧹 Barrer y trapear cocina · 🗄️ Ordenar mesas de cocina', a:'🍳 Lavar ollas de la cena · 🚿 Limpiar baño 2do piso · 🧹 Barrer y trapear sala · 🪟 Limpiar ventanas sala' },
-  { n:6, nm:'SÁBADO', b:'🍳 Lavar ollas de la cena · 🚿 Limpiar baño 2do piso · 🧹 Barrer y trapear sala · 🧽 Limpiar 3er piso', m:'🔥 Limpiar estufa · 🐾 Limpiar patio cocina · 🧼 Limpiar mesa y sillas · 🪜 Barrer y trapear escaleras', a:'🍳 Lavar ollas del almuerzo · 🚿 Limpiar baño 1er piso · 🧹 Barrer y trapear cocina · 🏡 Limpiar exterior' },
-  { n:0, nm:'DOMINGO', b:'🍳 Lavar ollas del almuerzo · 🚿 Limpiar baño 1er piso · 🧹 Barrer y trapear cocina · 🗄️ Ordenar mesas de cocina', m:'🍳 Lavar ollas de la cena · 🚿 Limpiar baño 2do piso · 🧹 Barrer y trapear sala · 🪟 Limpiar ventanas sala', a:'🔥 Limpiar estufa · 🐾 Limpiar patio cocina · 🧼 Limpiar mesa y sillas · 🧊 Limpiar refrigerador' }
+  {
+    n: 1, nm: 'LUNES',
+    b: '🔴 🍳 Ollas almuerzo + gabinetes · 🔴 🚿 Baño 1er piso completo · 🟡 🧹 Trapear cocina · 🟢 🧊 Refrigerador',
+    m: '🔴 🍳 Ollas cena + gabinetes · 🔴 🚿 Baño 2do piso completo · 🟡 🧹 Trapear sala con clorox · 🟢 🪟 Ventanas sala',
+    a: '🔴 🐾 Patio cocina · 🟡 🔥 Limpiar estufa · 🟡 🧼 Mesa comedor y sillas · 🟢 🪜 Escaleras y pasadizo'
+  },
+  {
+    n: 2, nm: 'MARTES',
+    b: '🔴 🐾 Patio cocina · 🟡 🔥 Limpiar estufa · 🟡 🧼 Mesa comedor y sillas · 🟢 🗄️ Ordenar mesas cocina',
+    m: '🔴 🍳 Ollas almuerzo + gabinetes · 🔴 🚿 Baño 1er piso completo · 🔴 🏡 Limpiar exterior y fachada · 🟡 🧹 Trapear cocina',
+    a: '🔴 🍳 Ollas cena + gabinetes · 🔴 🚿 Baño 2do piso completo · 🟡 🧹 Trapear sala con clorox · 🟢 🧽 Limpiar 3er piso'
+  },
+  {
+    n: 3, nm: 'MIÉRCOLES',
+    b: '🔴 🍳 Ollas cena + gabinetes · 🔴 🚿 Baño 2do piso completo · 🟡 🧹 Trapear sala con clorox · 🟢 🪟 Ventanas cocina',
+    m: '🔴 🐾 Patio cocina · 🟡 🔥 Limpiar estufa · 🟡 🧼 Mesa comedor y sillas · 🟢 🧊 Refrigerador',
+    a: '🔴 🍳 Ollas almuerzo + gabinetes · 🔴 🚿 Baño 1er piso completo · 🟡 🧹 Trapear cocina · 🟢 🗄️ Ordenar mesas cocina'
+  },
+  {
+    n: 4, nm: 'JUEVES',
+    b: '🔴 🍳 Ollas almuerzo + gabinetes · 🔴 🚿 Baño 1er piso completo · 🟡 🧹 Trapear cocina · 🟢 🪜 Escaleras y pasadizo',
+    m: '🔴 🍳 Ollas cena + gabinetes · 🔴 🚿 Baño 2do piso completo · 🟡 🧹 Trapear sala con clorox · 🟢 🧽 Limpiar 3er piso',
+    a: '🔴 🐾 Patio cocina · 🟡 🔥 Limpiar estufa · 🟡 🧼 Mesa comedor y sillas · 🟢 🪟 Ventanas sala'
+  },
+  {
+    n: 5, nm: 'VIERNES',
+    b: '🔴 🐾 Patio cocina · 🔴 🏡 Limpiar exterior y fachada · 🟡 🔥 Limpiar estufa · 🟡 🧼 Mesa comedor y sillas',
+    m: '🔴 🍳 Ollas almuerzo + gabinetes · 🔴 🚿 Baño 1er piso completo · 🟡 🧹 Trapear cocina · 🟢 🗄️ Ordenar mesas cocina',
+    a: '🔴 🍳 Ollas cena + gabinetes · 🔴 🚿 Baño 2do piso completo · 🟡 🧹 Trapear sala con clorox · 🟢 🪟 Ventanas cocina'
+  },
+  {
+    n: 6, nm: 'SÁBADO',
+    b: '🔴 🍳 Ollas cena + gabinetes · 🔴 🚿 Baño 2do piso completo · 🟡 🧹 Trapear sala con clorox · 🟢 🧽 Limpiar 3er piso',
+    m: '🔴 🐾 Patio cocina · 🟡 🔥 Limpiar estufa · 🟡 🧼 Mesa comedor y sillas · 🟢 🪜 Escaleras y pasadizo',
+    a: '🔴 🍳 Ollas almuerzo + gabinetes · 🔴 🚿 Baño 1er piso completo · 🔴 🏡 Limpiar exterior y fachada · 🟡 🧹 Trapear cocina'
+  },
+  {
+    n: 0, nm: 'DOMINGO',
+    b: '🔴 🍳 Ollas almuerzo + gabinetes · 🔴 🚿 Baño 1er piso completo · 🟡 🧹 Trapear cocina · 🟢 🪟 Ventanas cocina',
+    m: '🔴 🍳 Ollas cena + gabinetes · 🔴 🚿 Baño 2do piso completo · 🟡 🧹 Trapear sala con clorox · 🟢 🪟 Ventanas sala',
+    a: '🔴 🐾 Patio cocina · 🟡 🔥 Limpiar estufa · 🟡 🧼 Mesa comedor y sillas · 🟢 🧊 Refrigerador'
+  }
 ];
 const T_HOR: [string, string, number, number][] = [
-  ['ollas del almuerzo','Cocina (Almuerzo)',840,90],['ollas de la cena','Cocina (Cena)',1140,60],
-  ['estufa','Estufa',990,30],['baño 2do piso','Baño 2do piso',990,30],['baño 1er piso','Baño 1er piso',990,30],
-  ['refrigerador','Refrigerador',1020,30],['patio','Patio cocina',990,30],['escaleras','Escaleras',1050,30],
-  ['3er piso','Tercer piso',1020,30],['trapear cocina','Piso cocina',1080,30],['ventanas','Ventanas sala',960,30],
-  ['trapear sala','Piso sala',1230,30],['mesa y sillas','Mesa comedor',990,20],
+  ['Ollas almuerzo','Cocina (Almuerzo)',840,90],['Ollas cena','Cocina (Cena)',1140,60],
+  ['estufa','Estufa',990,30],['Baño 2do piso','Baño 2do piso',990,30],['Baño 1er piso','Baño 1er piso',990,30],
+  ['Refrigerador','Refrigerador',1020,30],['Patio','Patio cocina',990,30],['Escaleras','Escaleras',1050,30],
+  ['3er piso','Tercer piso',1020,30],['Trapear cocina','Piso cocina',1080,30],['Ventanas sala','Ventanas sala',960,30],
+  ['Ventanas cocina','Ventanas cocina',960,30],['Trapear sala','Piso sala',1230,30],['Mesa comedor','Mesa comedor',990,20],
   ['basura','Botar basura',1260,15],['exterior','Exterior',990,45],['Ordenar mesas','Mesas cocina',1020,30]
 ];
 
