@@ -92,25 +92,37 @@ function Importar-Plantilla {
 }
 
 function Ejecutar-Portapapeles {
-    Write-Host "EJECUTAR CODIGO DEL PORTAPAPELES" -ForegroundColor Cyan
+    Write-Host "EJECUTAR BLOQUES DEL PORTAPAPELES (MODO CONTINUO)" -ForegroundColor Cyan
     Write-Host "----------------------------------------------------------" -ForegroundColor DarkGray
-    $codigo = Get-Clipboard -Raw -ErrorAction SilentlyContinue
-    if ([string]::IsNullOrWhiteSpace($codigo)) {
-        Write-Host "El portapapeles esta vacio. Copia primero el bloque de codigo." -ForegroundColor Yellow
-        Pause; return
-    }
-    Write-Host "Ejecutando codigo copiado...`n" -ForegroundColor Green
-    try {
-        Set-Location $dir
-        Invoke-Expression $codigo
-        Write-Host "`nCodigo ejecutado correctamente." -ForegroundColor Green
-    } catch {
-        Registrar-Error "COMANDO PORTAPAPELES" ($_ | Out-String)
-        return
-    }
-    Pause
-}
+    Write-Host "  1. Copia el bloque en el chat (NO pegues aqui)." -ForegroundColor Gray
+    Write-Host "  2. Presiona [ENTER] para ejecutarlo o [ESC] para salir.`n" -ForegroundColor Gray
 
+    $contador = 1
+    while ($true) {
+        Write-Host "Bloque #$contador listo -> Presiona [ENTER] para ejecutar | [ESC] para salir... " -NoNewline -ForegroundColor Yellow
+        while ([Console]::KeyAvailable) { [void][Console]::ReadKey($true) }
+        $k = [Console]::ReadKey($true)
+        Write-Host ""
+        if ($k.Key -eq 'Escape') { break }
+        if ($k.Key -ne 'Enter') { continue }
+
+        $codigo = Get-Clipboard -Raw -ErrorAction SilentlyContinue
+        if ([string]::IsNullOrWhiteSpace($codigo)) {
+            Write-Host "⚠️ El portapapeles esta vacio. Copia un bloque primero.`n" -ForegroundColor Yellow
+            continue
+        }
+        Write-Host "Ejecutando Bloque #$contador...`n" -ForegroundColor Cyan
+        try {
+            Set-Location $dir
+            Invoke-Expression $codigo
+            Write-Host "`n✅ Bloque #$contador cargado y ejecutado con exito.`n" -ForegroundColor Green
+            $contador++
+        } catch {
+            Registrar-Error "COMANDO PORTAPAPELES (Bloque #$contador)" ($_.Exception.Message)
+            break
+        }
+    }
+}
 function Exportar-Estilo {
     $outFile = "$env:USERPROFILE\Desktop\plantilla-consola.txt"
     $texto = "[KEY: LRSK9-PS26X-TS88V-GH41P-WIN01]`nQuiero crear un nuevo proyecto web usando exactamente mi interfaz de consola interactiva en PowerShell y mi arquitectura ligera en TypeScript.`n`nINSTRUCCIÓN PARA EL ASISTENTE:`n1. Pregúntame primero el nombre exacto del nuevo repositorio y qué contenido/funciones llevará la página, y TÚ escribirás y rellenarás ese nombre exacto en lugar de `"**************************************`" en todos los scripts y URLs.`n2. Usa estas especificaciones exactas y entrégame los bloques cortos de PowerShell:`n`n- DATOS DEL PROYECTO:`n  * Carpeta en Escritorio: `$env:USERPROFILE\Desktop\`"**************************************`"-ts`n  * Repositorio GitHub: https://github.com`"**************************************`".git`n  * Web en vivo (GitHub Pages): https://github.io`"**************************************`"/`n  * API de verificación real: https://github.com`"**************************************`"/pages/builds`n`n- INTERFAZ DE CONSOLA INTERACTIVA EN POWERSHELL (consola.ps1):`n  * Menú navegable con flechas ↑ ↓ + Enter y teclas numéricas (opción activa iluminada en fondo verde y cursor oculto).`n  * Barra de progreso visual en tiempo real ([██████████░░░░░░░░░░] %) que consulta la API de GitHub Pages hasta confirmar status == `"built`".`n  * Detector automático de errores: si falla compilación, git o GitHub Pages, sobrescribe siempre el archivo error.log (borrando el anterior) y lo abre en Notepad.`n  * Incluir también las opciones /importar (validando [KEY: LRSK9-PS26X-TS88V-GH41P-WIN01]), /comandos (ejecutar portapapeles) y /exportar dentro del menú.`n  * Crear comando directo sin espacios en `$PROFILE y mantener el detector de comandos desconocidos estilo Minecraft.`n`n- ARQUITECTURA LIGERA TYPESCRIPT + GITHUB PAGES (~12 MB):`n  * Compilador: esbuild + TypeScript puro (sin React/Vite pesados).`n  * Rama main: 100% TypeScript puro (src/app.ts, tsconfig.json, package.json, consola.ps1, .gitignore).`n  * Rama gh-pages: contiene únicamente el index.html compilado y minificado."
@@ -127,54 +139,40 @@ $opciones = @(
     @{ txt = "/abrir       -> Abre vista previa local en navegador"; act = "abrir" },
     @{ txt = "/carpeta     -> Abre carpeta en el Escritorio"; act = "carpeta" },
     @{ txt = "/estado      -> Ver turno actual y estado de logs"; act = "estado" },
-    @{ txt = "/comandos    -> Pega y ejecuta codigo copiado en el portapapeles"; act = "comandos" },
+    @{ txt = "/comandos    -> Pega y ejecuta bloques del portapapeles (Enter/ESC)"; act = "comandos" },
     @{ txt = "/exportar    -> Exportar esta interfaz de consola para otro chat"; act = "exportar" },
     @{ txt = "/salir       -> Cerrar consola"; act = "salir" }
 )
-
-$sel = 0
-[Console]::CursorVisible = $false
-
+$sel = 0; [Console]::CursorVisible = $false
 try {
     while ($true) {
         Clear-Host
         Write-Host "==========================================================" -ForegroundColor Green
         Write-Host "   CONSOLA INTERACTIVA · HORARIO DE LIMPIEZA (TS)" -ForegroundColor Cyan
-        Write-Host "   (Usa flechas ↑ ↓ + Enter, o presiona del 1 al 9)" -ForegroundColor DarkGray
+        Write-Host "   (Flechas ↑ ↓ + Enter | Teclas 1-9 | ESC para salir)" -ForegroundColor DarkGray
         Write-Host "==========================================================" -ForegroundColor Green
         Write-Host ""
-
         for ($i = 0; $i -lt $opciones.Count; $i++) {
             $num = $i + 1
-            if ($i -eq $sel) {
-                Write-Host "  > [$num] $($opciones[$i].txt)  " -ForegroundColor Black -BackgroundColor Green
-            } else {
-                Write-Host "    [$num] $($opciones[$i].txt)" -ForegroundColor Gray
-            }
+            if ($i -eq $sel) { Write-Host "  > [$num] $($opciones[$i].txt)  " -ForegroundColor Black -BackgroundColor Green }
+            else { Write-Host "    [$num] $($opciones[$i].txt)" -ForegroundColor Gray }
         }
-
-        $key = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
-        if ($key.VirtualKeyCode -eq 38) { $sel = ($sel - 1 + $opciones.Count) % $opciones.Count }
-        elseif ($key.VirtualKeyCode -eq 40) { $sel = ($sel + 1) % $opciones.Count }
-        elseif ($key.Character -ge '1' -and $key.Character -le '9') { $sel = [int][string]$key.Character - 1; $ejecutar = $true }
-        elseif ($key.VirtualKeyCode -eq 13) { $ejecutar = $true }
-        else { $ejecutar = $false }
-
+        while ([Console]::KeyAvailable) { [void][Console]::ReadKey($true) }
+        $key = [Console]::ReadKey($true); $ejecutar = $false
+        if ($key.Key -eq 'UpArrow') { $sel = ($sel - 1 + $opciones.Count) % $opciones.Count }
+        elseif ($key.Key -eq 'DownArrow') { $sel = ($sel + 1) % $opciones.Count }
+        elseif ($key.KeyChar -ge '1' -and $key.KeyChar -le '9') { $sel = [int][string]$key.KeyChar - 1; $ejecutar = $true }
+        elseif ($key.Key -eq 'Enter') { $ejecutar = $true }
+        elseif ($key.Key -eq 'Escape') { $sel = $opciones.Count - 1; $ejecutar = $true }
         if ($ejecutar) {
-            [Console]::CursorVisible = $true
-            Clear-Host
+            [Console]::CursorVisible = $true; Clear-Host
             switch ($opciones[$sel].act) {
                 "actualizar" { Subir-Web }
                 "importar"   { Importar-Plantilla }
                 "web"        { cmd.exe /c start "" "$web" }
                 "abrir"      { if (Compilar-Local) { Start-Process "$dir\index.html" } }
                 "carpeta"    { explorer.exe $dir }
-                "estado"     {
-                    $tieneLog = if (Test-Path $logFile) { "Hay errores registrados en error.log" } else { "Sin errores (limpio)" }
-                    Write-Host "Hoy: $(Get-Date -Format 'dddd dd/MM/yyyy hh:mm tt')" -ForegroundColor Cyan
-                    Write-Host "Estado de logs: $tieneLog`n" -ForegroundColor Yellow
-                    Pause
-                }
+                "estado"     { $t = if (Test-Path $logFile) { "Hay errores en error.log" } else { "Sin errores" }; Write-Host "Hoy: $(Get-Date -Format 'dddd dd/MM hh:mm tt') | Logs: $t`n" -ForegroundColor Cyan; Pause }
                 "comandos"   { Ejecutar-Portapapeles }
                 "exportar"   { Exportar-Estilo }
                 "salir"      { Set-Location "$env:USERPROFILE"; Clear-Host; return }
@@ -182,6 +180,5 @@ try {
             [Console]::CursorVisible = $false
         }
     }
-} finally {
-    [Console]::CursorVisible = $true
-}
+} finally { [Console]::CursorVisible = $true }
+
