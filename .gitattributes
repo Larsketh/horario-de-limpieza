@@ -1,4 +1,4 @@
-﻿index.html linguist-vendored
-src/*.css linguist-vendored
-src/*.html linguist-vendored
+﻿*.html linguist-detectable=false
+*.css linguist-detectable=false
+*.ps1 linguist-detectable=false
 *.ts linguist-detectable=true
