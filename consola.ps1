@@ -92,19 +92,23 @@ function Importar-Plantilla {
 }
 
 function Ejecutar-Portapapeles {
-    Write-Host "EJECUTAR BLOQUES DEL PORTAPAPELES (MODO CONTINUO)" -ForegroundColor Cyan
-    Write-Host "----------------------------------------------------------" -ForegroundColor DarkGray
-    Write-Host "  1. Copia el bloque en el chat (NO pegues aqui)." -ForegroundColor Gray
-    Write-Host "  2. Presiona [ENTER] para ejecutarlo o [ESC] para salir.`n" -ForegroundColor Gray
+    Write-Host "EJECUTAR BLOQUES DEL PORTAPAPELES (MODO CLIC DERECHO / ENTER)" -ForegroundColor Cyan
+    Write-Host "------------------------------------------------------------------" -ForegroundColor DarkGray
+    Write-Host "  1. Copia el bloque en el chat." -ForegroundColor Gray
+    Write-Host "  2. Haz [CLIC DERECHO] aqui (o presiona [ENTER]) para ejecutarlo." -ForegroundColor Gray
+    Write-Host "  3. Presiona [ESC] para volver al menu principal.`n" -ForegroundColor Gray
 
     $contador = 1
     while ($true) {
-        Write-Host "Bloque #$contador listo -> Presiona [ENTER] para ejecutar | [ESC] para salir... " -NoNewline -ForegroundColor Yellow
+        Write-Host "Bloque #$contador listo -> [CLIC DERECHO] o [ENTER] para ejecutar | [ESC] Salir... " -NoNewline -ForegroundColor Yellow
         while ([Console]::KeyAvailable) { [void][Console]::ReadKey($true) }
         $k = [Console]::ReadKey($true)
+        if ($k.Key -eq 'Escape') { Write-Host ""; break }
+        
+        # Si fue clic derecho (pega texto rapido), vacia el resto del bufer de pegado
+        Start-Sleep -Milliseconds 40
+        while ([Console]::KeyAvailable) { [void][Console]::ReadKey($true) }
         Write-Host ""
-        if ($k.Key -eq 'Escape') { break }
-        if ($k.Key -ne 'Enter') { continue }
 
         $codigo = Get-Clipboard -Raw -ErrorAction SilentlyContinue
         if ([string]::IsNullOrWhiteSpace($codigo)) {
@@ -181,4 +185,5 @@ try {
         }
     }
 } finally { [Console]::CursorVisible = $true }
+
 
