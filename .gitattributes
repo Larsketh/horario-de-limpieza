@@ -1,4 +1,4 @@
-﻿*.html linguist-detectable=false
-*.css linguist-detectable=false
-*.ps1 linguist-detectable=false
-*.ts linguist-detectable=true
+﻿index.html linguist-generated
+*.css linguist-generated
+src/body.html linguist-generated
+*.ps1 linguist-vendored
