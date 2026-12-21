@@ -1,0 +1,178 @@
+﻿<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Horario de Limpieza – Casa Familiar</title><style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#18191c;--card:#232428;--card2:#2b2d31;--hover:#313338;
+  --text:#f2f3f5;--soft:#b5bac1;--muted:#80848e;--line:#2f3136;--green:#23a55a;
+}
+body{font-family:'gg sans','Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;padding:20px 16px 36px;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto}
+
+/* === DISTRIBUCIÓN BENTO SUPERIOR === */
+.bento-top{display:grid;grid-template-columns:310px 1fr;gap:14px;margin-bottom:14px;align-items:stretch}
+
+.panel-info{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+h1{font-size:20px;font-weight:800;color:#fff;letter-spacing:-.4px}
+.subtitle{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+.reloj-box{display:flex;align-items:center;justify-content:space-between;background:var(--card2);padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+.reloj-dia{background:#f2f3f5;color:#18191c;font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:6px}
+.reloj-hora{font-weight:800;font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
+
+.tip-mini{display:flex;align-items:flex-start;gap:8px;background:rgba(24,25,28,.55);padding:9px 11px;border-radius:9px;font-size:12.5px;color:var(--soft);line-height:1.35}
+
+.status-card{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.status-head{display:flex;align-items:center;gap:7px;font-size:13px;color:#fff;margin-bottom:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;flex-shrink:0}
+.status-card.vacio .dot{background:var(--muted)}
+.status-list{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--soft)}
+.alert-item{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--bg);padding:5px 8px;border-radius:6px;color:#fff}
+.alert-time{background:#fff;color:#18191c;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:800}
+.alert-tip{display:none;margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.3}
+
+/* === PANEL DERECHO: QUÉ TOCA HOY === */
+.hoy-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+.hoy-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid var(--line);font-weight:800;font-size:15px;color:#fff}
+.hoy-dia-tag{background:#f2f3f5;color:#18191c;font-size:11.5px;font-weight:800;padding:2px 10px;border-radius:6px;letter-spacing:.5px}
+.hoy-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1}
+.hoy-item{background:var(--card2);border-radius:10px;padding:12px;display:flex;flex-direction:column}
+.hoy-person-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.hoy-name{font-weight:800;font-size:13.5px;color:#fff;letter-spacing:.5px}
+.hoy-count{font-size:11px;color:var(--muted);background:var(--bg);padding:2px 7px;border-radius:8px;font-weight:600}
+.hoy-tasks{display:flex;flex-direction:column;gap:5px}
+.mini-tarea{padding:6px 9px;border-radius:6px;font-size:12.5px;font-weight:500}
+
+.tag-cocina{background:rgba(245,158,11,.10);color:#fcd34d}
+.tag-bano{background:rgba(56,189,248,.10);color:#7dd3fc}
+.tag-pisos{background:rgba(52,211,153,.10);color:#6ee7b7}
+.tag-orden{background:rgba(167,139,250,.10);color:#c4b5fd}
+.tag-basura{background:rgba(148,163,184,.10);color:#cbd5e1}
+
+/* === TABLA SEMANAL ULTRA LIMPIA === */
+.tabla-wrap{background:var(--card);border-radius:14px;border:1px solid var(--line);padding:6px 10px 10px}
+table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 6px;font-size:13px}
+thead th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.8px;font-weight:800;padding:8px 12px 4px;text-align:left}
+thead th:first-child{width:76px;text-align:center}
+
+tbody tr{background:rgba(43,45,49,.45);opacity:.48;transition:opacity .2s,background .2s}
+tbody tr:hover{opacity:.95;background:var(--card2)}
+tbody tr td{padding:8px 10px;vertical-align:middle}
+tbody tr td:first-child{border-radius:10px 0 0 10px}
+tbody tr td:last-child{border-radius:0 10px 10px 0}
+
+tbody tr.hoy{opacity:1;background:var(--card2);box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+tbody tr.hoy:hover{background:var(--hover)}
+
+td.dia{text-align:center;font-weight:800;color:var(--muted);font-size:11.5px;letter-spacing:.6px}
+.dia-badge{display:inline-block;padding:4px 8px;border-radius:6px;background:rgba(24,25,28,.6)}
+tr.hoy .dia-badge{background:#f2f3f5;color:#18191c;font-weight:900}
+
+.tarea-linea{display:block;padding:4px 8px;border-radius:6px;margin:3px 0;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+td.activa,.persona.activa{outline:2px solid #f2f3f5;outline-offset:-2px;border-radius:8px}
+.badge-uso{display:inline-block;background:#f2f3f5;color:#18191c;font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;margin-bottom:4px}
+
+.tabla-foot{margin-top:6px;padding:9px 12px;border-radius:10px;background:rgba(24,25,28,.55);font-size:12.5px;color:var(--soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+.cards{display:none}
+.footer{margin-top:12px;text-align:center;font-size:12.5px;color:var(--muted)}
+.footer .nota{display:block;padding:10px 14px;background:var(--card);color:var(--soft);border-radius:10px;font-weight:600;border:1px solid var(--line)}
+
+@media(max-width:960px){
+  .bento-top{grid-template-columns:1fr}
+  .hoy-list{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+  .tabla-wrap{display:none}.cards{display:block}
+  .card{background:var(--card);border-radius:12px;border:1px solid var(--line);margin-bottom:10px;overflow:hidden;opacity:.55}
+  .card.hoy{opacity:1;border:1.5px solid #f2f3f5}
+  .card-head{background:var(--card2);color:#fff;padding:9px 14px;font-weight:800;display:flex;justify-content:space-between;align-items:center;font-size:13.5px}
+  .badge-hoy{background:#f2f3f5;color:#18191c;font-size:11px;padding:2px 8px;border-radius:5px}
+  .persona{padding:10px 14px;border-top:1px solid var(--line)}
+  .persona .nombre{display:block;font-weight:800;font-size:13px;margin-bottom:4px;color:#fff}
+}
+
+/* === BOTÓN DESCARGAR PNG Y MODO CAPTURA NÍTIDA === */
+.btn-dl{padding:5px 12px;border-radius:8px;font-weight:700;font-size:13px;background:var(--card2);color:#fff;border:1px solid var(--line);cursor:pointer;transition:background .15s,border-color .15s}
+.btn-dl:hover{background:#f2f3f5;color:#18191c;border-color:#f2f3f5}
+.btn-dl:disabled{opacity:.6;cursor:wait}
+
+.tabla-wrap.capturando{display:block !important;width:1040px !important;max-width:none !important;border-radius:14px;background:#232428 !important}
+.tabla-wrap.capturando tbody tr{opacity:1 !important;background:#2b2d31 !important;box-shadow:none !important}
+.tabla-wrap.capturando tbody tr.hoy{background:#313338 !important}
+
+.tabla-top-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 4px}
+.tabla-titulo{font-size:13px;font-weight:800;color:#fff;letter-spacing:.3px}
+.btn-dl{padding:6px 14px;border-radius:8px;font-weight:700;font-size:12.5px;background:#f2f3f5;color:#18191c;border:none;cursor:pointer;transition:transform .1s,opacity .15s}
+.btn-dl:hover{opacity:.9}
+.btn-dl:active{transform:scale(.97)}
+
+.tabla-wrap.capturando{display:block !important;width:1040px !important;max-width:none !important;background:#232428 !important;padding:14px !important}
+.tabla-wrap.capturando .btn-dl{display:none !important}
+.tabla-wrap.capturando tbody tr{opacity:1 !important;background:#2b2d31 !important;box-shadow:none !important}
+.tabla-wrap.capturando tbody tr.hoy{background:#313338 !important}
+
+.tabla-wrap.capturando .badge-uso{display:none !important}
+.tabla-wrap.capturando td.activa{outline:none !important}
+.tabla-wrap.capturando .dia-badge{background:rgba(24,25,28,.6) !important;color:var(--muted) !important;font-weight:800 !important}
+</style></head><body><div class="wrap">
+  <div class="bento-top">
+    <!-- Panel Izquierdo: Identidad, Hora y Estado en vivo -->
+    <aside class="panel-info">
+      <div class="brand-head">
+        <h1>Horario de Limpieza</h1>
+        <p class="subtitle">Casa Familiar · Pisco, Ica (Prioridad verano)</p>
+      </div>
+
+      <div class="reloj-box">
+        <span class="reloj-dia" id="pillDia">Cargando...</span>
+        <span class="reloj-hora" id="pillHora">--:--</span>
+      </div>
+
+      <div class="tip-mini">
+        <span id="tipIcon"></span>
+        <span id="tipText">Cargando...</span>
+      </div>
+
+      <div class="status-card" id="alertBox">
+        <div class="status-head">
+          <span class="dot"></span>
+          <strong id="alertTitle">Todo libre ahora</strong>
+        </div>
+        <div id="alertList" class="status-list">Sin zonas ocupadas</div>
+        <div class="alert-tip" id="alertTip">Espera un rato si alguien está limpiando ahí.</div>
+      </div>
+    </aside>
+
+    <!-- Panel Derecho: Qué toca hoy (3 columnas limpias) -->
+    <section class="hoy-box">
+      <div class="hoy-head">
+        <span>Qué toca hoy</span>
+        <span class="hoy-dia-tag" id="hoyTag">—</span>
+      </div>
+      <div class="hoy-list" id="hoyList"></div>
+    </section>
+  </div>
+
+  <!-- Tabla Semanal Ultra Limpia -->
+  <div class="tabla-wrap"><div class="tabla-top-bar"><span class="tabla-titulo">Horario Semanal Oficial</span><button class="btn-dl" id="btnDescargar">📸 Descargar PNG</button></div>
+    <table>
+      <thead><tr><th>Día</th><th>Brak</th><th>Marvin</th><th>Andriu</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="tabla-foot">
+      <span>🚮 <strong>Todos los días en la noche:</strong> Botar la basura juntos</span>
+      <span>🔴 Urgente (calor/plagas) · 🟡 Diaria · 🟢 Profunda</span>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+
+  <footer class="footer">
+    <span class="nota">Regla: Cada uno lava su plato, vaso y cuchara apenas termina de comer.</span>
+  </footer>
+</div>
+
+
+
+<script>"use strict";(()=>{var O=(a,e)=>()=>{try{return e||a((e={exports:{}}).exports,e),e.exports}catch(n){throw e=0,n}};var w=O(()=>{var $=["Domingo","Lunes","Martes","Mi\xE9rcoles","Jueves","Viernes","S\xE1bado"],u=[{k:"b",n:"BRAK"},{k:"m",n:"MARVIN"},{k:"a",n:"ANDRIU"}],h=[{ini:5,fin:12,e:"\u{1F305}",t:"Ma\xF1ana: Lava tu plato y vaso despu\xE9s del desayuno"},{ini:12,fin:18,e:"\u2600\uFE0F",t:"Tarde (Pisco): Haz primero las tareas \u{1F534} para evitar calor y moscas"},{ini:18,fin:22,e:"\u{1F319}",t:"Noche: Cena, limpiar sala y botar la basura juntos"},{ini:22,fin:24,e:"\u{1F31C}",t:"Antes de dormir: Sin platos sucios ni agua empozada"},{ini:0,fin:5,e:"\u{1F31C}",t:"Madrugada: Hora de descansar"}],H="\u{1F534} \u{1F6AE} Botar basura en la noche (todos)",T=[{n:1,nm:"LUNES",b:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 \u{1F7E2} \u{1F9CA} Refrigerador",m:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1FA9F} Ventanas sala",a:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas \xB7 \u{1F7E2} \u{1FA9C} Escaleras y pasadizo"},{n:2,nm:"MARTES",b:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas \xB7 \u{1F7E2} \u{1F5C4}\uFE0F Ordenar mesas cocina",m:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F534} \u{1F3E1} Limpiar exterior y fachada \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina",a:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1F9FD} Limpiar 3er piso"},{n:3,nm:"MI\xC9RCOLES",b:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1FA9F} Ventanas cocina",m:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas \xB7 \u{1F7E2} \u{1F9CA} Refrigerador",a:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 \u{1F7E2} \u{1F5C4}\uFE0F Ordenar mesas cocina"},{n:4,nm:"JUEVES",b:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 \u{1F7E2} \u{1FA9C} Escaleras y pasadizo",m:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1F9FD} Limpiar 3er piso",a:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas \xB7 \u{1F7E2} \u{1FA9F} Ventanas sala"},{n:5,nm:"VIERNES",b:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F534} \u{1F3E1} Limpiar exterior y fachada \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas",m:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 \u{1F7E2} \u{1F5C4}\uFE0F Ordenar mesas cocina",a:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1FA9F} Ventanas cocina"},{n:6,nm:"S\xC1BADO",b:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1F9FD} Limpiar 3er piso",m:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas \xB7 \u{1F7E2} \u{1FA9C} Escaleras y pasadizo",a:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F534} \u{1F3E1} Limpiar exterior y fachada \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina"},{n:0,nm:"DOMINGO",b:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 \u{1F7E2} \u{1FA9F} Ventanas cocina",m:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1FA9F} Ventanas sala",a:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas \xB7 \u{1F7E2} \u{1F9CA} Refrigerador"}],B=[["Ollas almuerzo","Cocina (Almuerzo)",840,90],["Ollas cena","Cocina (Cena)",1140,60],["estufa","Estufa",990,30],["Ba\xF1o 2do piso","Ba\xF1o 2do piso",990,30],["Ba\xF1o 1er piso","Ba\xF1o 1er piso",990,30],["Refrigerador","Refrigerador",1020,30],["Patio","Patio cocina",990,30],["Escaleras","Escaleras",1050,30],["3er piso","Tercer piso",1020,30],["Trapear cocina","Piso cocina",1080,30],["Ventanas sala","Ventanas sala",960,30],["Ventanas cocina","Ventanas cocina",960,30],["Trapear sala","Piso sala",1230,30],["Mesa comedor","Mesa comedor",990,20],["basura","Botar basura",1260,15],["exterior","Exterior",990,45],["Ordenar mesas","Mesas cocina",1020,30]],c=a=>document.getElementById(a),x=(a,e)=>`${a%12||12}:${String(e).padStart(2,"0")} ${a<12?"AM":"PM"}`,L=(a,e)=>a[e].split(" \xB7 ").map(n=>n.trim()).filter(Boolean),b=(a,e)=>[...L(a,e),H],M=a=>/🍳|🔥|🧊|🧼/.test(a)?"tag-cocina":/🚿|🪟/.test(a)?"tag-bano":/🧹|🐾|🪜|🏡|🧽/.test(a)?"tag-pisos":/🚮/.test(a)?"tag-basura":"tag-orden",k=()=>{let a="",e="";T.forEach(n=>{let p=n.nm.slice(0,3);a+=`<tr data-dia="${n.n}"><td class="dia" title="${n.nm}"><span class="dia-badge">${p}</span></td>`,e+=`<div class="card" data-dia="${n.n}"><div class="card-head"><span>${n.nm}</span><span class="badge-hoy" style="display:none">HOY</span></div>`,u.forEach(l=>{let m=L(n,l.k).map(d=>`<span class="tarea-linea ${M(d)}">${d}</span>`).join("");a+=`<td class="${l.k}" data-original="${m.replace(/"/g,"&quot;")}">${m}</td>`,e+=`<div class="persona" data-key="${l.k}" data-original="${m.replace(/"/g,"&quot;")}"><span class="nombre">${l.n}</span>${m}</div>`}),a+="</tr>",e+="</div>"}),c("tbody").innerHTML=a,c("cards").innerHTML=e},v=()=>{let a=new Date,e=a.getHours(),n=e*60+a.getMinutes(),p=a.getDay();c("pillHora").textContent=x(e,a.getMinutes()),c("pillDia").textContent=`Hoy es ${$[p]}`;let l=h.find(s=>e>=s.ini&&e<s.fin)||h[0];c("tipIcon").textContent=l.e,c("tipText").textContent=l.t;let m=T.find(s=>s.n===p);c("hoyTag").textContent=m.nm,c("hoyList").innerHTML=u.map(s=>{let t=b(m,s.k),o=t.map(i=>`<div class="mini-tarea ${M(i)}">${i}</div>`).join("");return`<div class="hoy-item"><div class="hoy-person-head"><span class="hoy-name">${s.n}</span><span class="hoy-count">${t.length} tareas</span></div><div class="hoy-tasks">${o}</div></div>`}).join("");let d=u.flatMap(s=>B.filter(([t,,o,i])=>b(m,s.k).join(" ").includes(t)&&n>=o&&n<o+i).map(([,t,o,i])=>({label:t,persona:s.n,key:s.k,fin:o+i,rest:o+i-n}))),y=new Set(d.map(s=>s.key));c("alertBox").classList.toggle("vacio",!d.length),c("alertTitle").textContent=d.length?"Ocupado ahora":"Todo libre ahora",c("alertTip").style.display=d.length?"block":"none",c("alertList").innerHTML=d.length?d.map(s=>`<span class="alert-item"><strong>${s.label}</strong> (${s.persona}) <span class="alert-time">${s.rest}m</span></span>`).join(""):"Nadie est\xE1 limpiando ninguna zona ahorita",document.querySelectorAll("tbody tr").forEach(s=>{let t=+s.dataset.dia===p;s.classList.toggle("hoy",t),u.forEach((o,i)=>{let r=s.children[i+1],g=t&&y.has(o.k);r.classList.toggle("activa",g),r.innerHTML=(g?'<span class="badge-uso">OCUPADO</span>':"")+r.dataset.original})}),Array.from(c("cards").children).forEach(s=>{let t=s,o=+t.dataset.dia===p;t.classList.toggle("hoy",o),t.querySelector(".badge-hoy").style.display=o?"inline-block":"none",t.querySelectorAll(".persona").forEach(i=>{let r=i,g=o&&y.has(r.dataset.key);r.classList.toggle("activa",g),r.innerHTML=`<span class="nombre">${u.find(E=>E.k===r.dataset.key).n}</span>`+(g?'<span class="badge-uso">OCUPADO</span>':"")+r.dataset.original})})};k();v();setInterval(v,3e4);var f=document.getElementById("btnDescargar");f&&(f.onclick=()=>{let a=document.querySelector(".tabla-wrap");if(!a)return;a.classList.add("capturando");let e=1040,n=a.offsetHeight,p=Array.from(document.querySelectorAll("style")).map(o=>o.innerHTML).join(`
+`),l=a.cloneNode(!0);l.style.margin="0";let m=new XMLSerializer().serializeToString(l),s=`<svg xmlns="http://www.w3.org/2000/svg" width="${e}" height="${n}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${p}</style>${m}</div></foreignObject></svg>`,t=new Image;t.onload=()=>{let o=document.createElement("canvas");o.width=e*2,o.height=n*2;let i=o.getContext("2d");i.scale(2,2),i.fillStyle="#18191c",i.fillRect(0,0,e,n),i.drawImage(t,0,0);let r=document.createElement("a");r.download="Horario-Limpieza-Casa-Familiar.png",r.href=o.toDataURL("image/png"),r.click(),a.classList.remove("capturando")},t.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)})});w();})();
+</script></body></html>
+<!-- VER_20261221165900 -->
