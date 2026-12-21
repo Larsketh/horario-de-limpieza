@@ -30,83 +30,49 @@ function Compilar-Local {
 }
 
 function Subir-Web {
-    Write-Host "Sincronizando con GitHub y verificando servidor en vivo...`n" -ForegroundColor Yellow
-
-    # Fase 1: Compilacion local (0% -> 20%)
-    Barra 10 "Compilando TypeScript (esbuild)..."
+    Write-Host "Sincronizando y verificando contenido real en vivo...`n" -ForegroundColor Yellow
+    Barra 15 "Compilando TypeScript..."
     if (-not (Compilar-Local)) { return }
-    Barra 20 "TypeScript compilado correctamente"
 
-    # Fase 2: Subida codigo fuente a main (20% -> 45%)
-    Barra 30 "Subiendo codigo fuente a rama main..."
+    Barra 35 "Subiendo codigo fuente (main)..."
     git add .gitignore tsconfig.json src\app.ts consola.ps1 package.json 2>$null
     git commit -m "Actualizar TS ($(Get-Date -Format 'dd/MM HH:mm:ss'))" 2>$null
     $pushMain = git push origin main --force 2>&1
     if ($LASTEXITCODE -ne 0) { Registrar-Error "GIT PUSH MAIN" ($pushMain | Out-String); return }
-    Barra 45 "Codigo fuente sincronizado en GitHub (main)"
 
-    # Fase 3: Publicacion web en gh-pages (45% -> 65%)
-    Barra 55 "Subiendo web compilada a rama gh-pages..."
-    $htmlFinal = Get-Content index.html -Raw -Encoding UTF8
-    git branch -D gh-pages 2>$null
-    git checkout --orphan gh-pages 2>$null
-    git reset 2>$null
+    Barra 55 "Publicando en gh-pages..."
+    $tagVer = "VER_" + (Get-Date -Format "yyyyMMddHHmmss")
+    $htmlFinal = (Get-Content index.html -Raw -Encoding UTF8) + "<!-- $tagVer -->"
+    git branch -D gh-pages 2>$null; git checkout --orphan gh-pages 2>$null; git reset 2>$null
     $htmlFinal | Set-Content index.html -Encoding UTF8
-    git add -f index.html
-    git commit -m "Deploy web ($(Get-Date -Format 'dd/MM HH:mm:ss'))" 2>$null
-    $shaWeb = (git rev-parse HEAD).Trim()
+    git add -f index.html; git commit -m "Deploy $tagVer" 2>$null
     $pushPages = git push origin gh-pages --force 2>&1
-    git checkout main -f 2>$null
-    Remove-Item index.html -ErrorAction SilentlyContinue
+    git checkout main -f 2>$null; Remove-Item index.html -ErrorAction SilentlyContinue
     if ($LASTEXITCODE -ne 0) { Registrar-Error "GIT PUSH GH-PAGES" ($pushPages | Out-String); return }
-    Barra 65 "Commit $($shaWeb.Substring(0,7)) recibido por GitHub"
 
-    # Fase 4: Verificacion real con baja latencia y ping hasta que este en vivo (65% -> 99%)
-    $apiBuilds = "https://" + "https://github.com" + $u + "/" + $r + "/pages/builds"
-    $enVivo = $false
-    $pct = 66
+    Barra 65 "Esperando que el servidor sirva $tagVer..."
+    $enVivo = $false; $pct = 66; $ms = 0
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
-
-    for ($i = 1; $i -le 60; $i++) {
-        $pingSw = [System.Diagnostics.Stopwatch]::StartNew()
+    for ($i = 1; $i -le 90; $i++) {
+        $pSw = [System.Diagnostics.Stopwatch]::StartNew()
         try {
-            $builds = Invoke-RestMethod -Uri $apiBuilds -Headers @{ "User-Agent" = "PowerShell" } -TimeoutSec 3 -ErrorAction Stop
-            $pingSw.Stop()
-            $ms = $pingSw.ElapsedMilliseconds
-            $ultimo = $builds[0]
-
-            if ($ultimo.status -eq "errored") {
-                Registrar-Error "SERVIDOR GITHUB PAGES" ($ultimo.error.message | Out-String)
-                return
-            }
-            if ($ultimo.commit -eq $shaWeb -and $ultimo.status -eq "built") {
-                # Verifica respuesta HTTP directa de la pagina en vivo
-                $res = Invoke-WebRequest -Uri "$web`?nocache=$($shaWeb.Substring(0,7))" -Method Head -UseBasicParsing -TimeoutSec 3 -ErrorAction SilentlyContinue
-                if ($res.StatusCode -eq 200) {
-                    $enVivo = $true
-                    break
-                }
-            }
-            if ($pct -lt 98) { $pct++ }
-            Barra $pct "Compilando en GitHub Pages... (Ping: ${ms}ms | $($sw.Elapsed.TotalSeconds.ToString('0.0'))s)"
-        } catch {
-            $pingSw.Stop()
-            if ($pct -lt 98) { $pct++ }
-            Barra $pct "Esperando respuesta de GitHub... ($($sw.Elapsed.TotalSeconds.ToString('0.0'))s)"
-        }
+            $resp = Invoke-WebRequest -Uri ($web + "?t=" + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()) -UseBasicParsing -Headers @{ "Cache-Control" = "no-cache" } -TimeoutSec 3 -ErrorAction Stop
+            $pSw.Stop(); $ms = $pSw.ElapsedMilliseconds
+            if ($resp.Content -match [regex]::Escape($tagVer)) { $enVivo = $true; break }
+        } catch { $pSw.Stop(); $ms = $pSw.ElapsedMilliseconds }
+        if ($pct -lt 98) { $pct++ }
+        Barra $pct "Verificando servidor... (Ping: ${ms}ms | $($sw.Elapsed.TotalSeconds.ToString('0.0'))s)"
         Start-Sleep -Milliseconds 600
     }
     $sw.Stop()
-
     if ($enVivo) {
-        Barra 100 "CONFIRMADO EN VIVO (${ms}ms | Total: $($sw.Elapsed.TotalSeconds.ToString('0.0'))s)"
-        Write-Host "`n`nLISTO: Tu pagina ya esta actualizada en vivo sin esperar mas." -ForegroundColor Green
+        Barra 100 "CONFIRMADO EN VIVO (${ms}ms | $($sw.Elapsed.TotalSeconds.ToString('0.0'))s)"
+        Write-Host "`n`nLISTO: Tu web ya esta actualizada en vivo." -ForegroundColor Green
     } else {
-        Barra 99 "Tiempo de espera agotado, revisa tu conexion o GitHub"
-        Write-Host "`n`nSubido a GitHub, pero la verificacion en vivo tardo mas de lo normal." -ForegroundColor Yellow
+        Barra 99 "Tiempo agotado esperando servidor"
+        Write-Host "`n`nSubido, pero el servidor tardo mas de 55s." -ForegroundColor Yellow
     }
-    Write-Host "Enlace: $web`n" -ForegroundColor Cyan
-    Pause
+    Write-Host "Enlace: $web`n" -ForegroundColor Cyan; Pause
 }
 $opciones = @(
     @{ txt = "/actualizar  -> Compila TS, sube y verifica con barra real"; act = "actualizar" },
@@ -157,6 +123,7 @@ try {
         }
     }
 } finally { [Console]::CursorVisible = $true }
+
 
 
 
