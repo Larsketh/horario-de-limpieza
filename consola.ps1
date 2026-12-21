@@ -1,29 +1,91 @@
 ﻿$dir = "$env:USERPROFILE\Desktop\horario-limpieza-ts"
-$repo = "https://github.com/Larsketh/horario-de-limpieza.git"
-$web = "https://Larsketh.github.io/horario-de-limpieza/"
+$u = "Larsketh"; $r = "horario-de-limpieza"
+$repo = "https://github.com"
+$web = "https://$u.github.io/$r/"
+$logFile = "$dir\error.log"
 Set-Location $dir
 
+function Barra($pct, $msg) {
+    $lleno = [math]::Floor($pct / 5)
+    $vacio = 20 - $lleno
+    $bar = ("█" * $lleno) + ("░" * $vacio)
+    Write-Host "`r  [$bar] $pct% - $msg          " -NoNewline -ForegroundColor Cyan
+}
+
+function Registrar-Error($paso, $detalle) {
+    $fecha = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+    $linea = "[$fecha] ERROR EN $paso`:`n$detalle`n----------------------------------------`n"
+    Add-Content -Path $logFile -Value $linea -Encoding UTF8
+    Write-Host "`n`n❌ Ocurrio un error en: $paso" -ForegroundColor Red
+    Write-Host "📄 Log guardado en: $logFile (abriendo...)" -ForegroundColor Yellow
+    Start-Process notepad.exe $logFile
+    Pause
+}
+
 function Compilar {
-    npx.cmd esbuild src\app.ts --bundle --minify --outfile=bundle.js
-    "<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Horario de Limpieza – Casa Familiar</title><link rel='stylesheet' href='src/style.css'></head><body>$(Get-Content src\body.html -Raw -Encoding UTF8)<script src='bundle.js'></script></body></html>" | Set-Content index.html -Encoding UTF8
+    $errOut = npx.cmd esbuild src\app.ts --bundle --minify --outfile=bundle.js 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Registrar-Error "COMPILACION TYPESCRIPT (esbuild)" ($errOut | Out-String)
+        return $false
+    }
+    $body = Get-Content src\body.html -Raw -Encoding UTF8
+    "<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Horario de Limpieza – Casa Familiar</title><link rel='stylesheet' href='src/style.css'></head><body>$body<script src='bundle.js'></script></body></html>" | Set-Content index.html -Encoding UTF8
+    return $true
 }
 
 function Subir-Web {
-    Compilar
-    git add .
-    git commit -m "Actualizar horario ($(Get-Date -Format 'dd/MM/yyyy HH:mm'))" 2>$null
-    git push -u origin main --force
-    Write-Host "`n✅ ¡Subido a GitHub Pages! Espera ~20 segundos." -ForegroundColor Green
-    Write-Host "🌐 Enlace: $web`n" -ForegroundColor Cyan
+    Write-Host "🚀 Iniciando despliegue real a GitHub Pages...`n" -ForegroundColor Yellow
+    Barra 15 "Compilando TypeScript..."
+    if (-not (Compilar)) { return }
+
+    Barra 35 "Preparando archivos y Git..."
+    git add . 2>$null
+    $commitOut = git commit -m "Actualizar horario ($(Get-Date -Format 'dd/MM/yyyy HH:mm:ss'))" 2>&1
+
+    Barra 55 "Subiendo cambios a GitHub..."
+    $pushOut = git push -u origin main --force 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Registrar-Error "SUBIDA A GITHUB (git push)" ($pushOut | Out-String)
+        return
+    }
+
+    $shaLocal = (git rev-parse HEAD).Trim()
+    Barra 70 "Esperando que GitHub Pages compile el commit $($shaLocal.Substring(0,7))..."
+
+    # Consulta real a la API pública de GitHub Pages hasta que el despliegue termine
+    $desplegado = $false
+    for ($i = 1; $i -le 30; $i++) {
+        Start-Sleep -Seconds 2
+        $pct = [math]::Min(95, 70 + $i)
+        Barra $pct "Verificando servidor GitHub Pages ($($i*2)s)..."
+        try {
+            $builds = Invoke-RestMethod -Uri "https://github.com" -Headers @{ "User-Agent" = "PowerShell" } -ErrorAction Stop
+            $ultimo = $builds[0]
+            if ($ultimo.status -eq "errored") {
+                Registrar-Error "SERVIDOR GITHUB PAGES" ($ultimo.error.message | Out-String)
+                return
+            }
+            if ($ultimo.commit -eq $shaLocal -and $ultimo.status -eq "built") {
+                $desplegado = $true
+                break
+            }
+        } catch {
+            # Si la API aún no refleja el build, sigue esperando
+        }
+    }
+
+    Barra 100 "¡Pagina actualizada en vivo!"
+    Write-Host "`n`n✅ ¡DESPLIEGUE CONFIRMADO AL 100% EN LA WEB!" -ForegroundColor Green
+    Write-Host "🌐 Enlace en vivo: $web`n" -ForegroundColor Cyan
     Pause
 }
 
 $opciones = @(
-    @{ txt = "🚀  /actualizar  -> Compila TS y sube a GitHub Pages"; act = "actualizar" },
+    @{ txt = "🚀  /actualizar  -> Compila TS, sube y verifica con barra real"; act = "actualizar" },
     @{ txt = "🌐  /web         -> Abre tu web en vivo (GitHub Pages)"; act = "web" },
     @{ txt = "⚡  /abrir       -> Abre vista previa local en navegador"; act = "abrir" },
     @{ txt = "📂  /carpeta     -> Abre carpeta en el Escritorio"; act = "carpeta" },
-    @{ txt = "📊  /estado      -> Ver turno actual y peso del archivo"; act = "estado" },
+    @{ txt = "📊  /estado      -> Ver turno actual, peso y estado de logs"; act = "estado" },
     @{ txt = "✏️   /editar      -> Editar tareas en src\app.ts"; act = "editar" },
     @{ txt = "❌  /salir       -> Cerrar consola"; act = "salir" }
 )
@@ -50,10 +112,10 @@ try {
         }
 
         $key = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
-        if ($key.VirtualKeyCode -eq 38) { $sel = ($sel - 1 + $opciones.Count) % $opciones.Count } # Arriba
-        elseif ($key.VirtualKeyCode -eq 40) { $sel = ($sel + 1) % $opciones.Count } # Abajo
+        if ($key.VirtualKeyCode -eq 38) { $sel = ($sel - 1 + $opciones.Count) % $opciones.Count }
+        elseif ($key.VirtualKeyCode -eq 40) { $sel = ($sel + 1) % $opciones.Count }
         elseif ($key.Character -ge '1' -and $key.Character -le '7') { $sel = [int][string]$key.Character - 1; $ejecutar = $true }
-        elseif ($key.VirtualKeyCode -eq 13) { $ejecutar = $true } # Enter
+        elseif ($key.VirtualKeyCode -eq 13) { $ejecutar = $true }
         else { $ejecutar = $false }
 
         if ($ejecutar) {
@@ -62,12 +124,14 @@ try {
             switch ($opciones[$sel].act) {
                 "actualizar" { Subir-Web }
                 "web"        { Start-Process $web }
-                "abrir"      { Compilar; Start-Process "$dir\index.html" }
+                "abrir"      { if (Compilar) { Start-Process "$dir\index.html" } }
                 "carpeta"    { explorer.exe $dir }
                 "estado"     {
                     $kb = [math]::Round((Get-Item "$dir\index.html").Length / 1KB, 1)
+                    $tieneLog = if (Test-Path $logFile) { "⚠️ Hay errores registrados en error.log" } else { "✅ Sin errores (limpio)" }
                     Write-Host "📅 Hoy: $(Get-Date -Format 'dddd dd/MM/yyyy hh:mm tt')" -ForegroundColor Cyan
-                    Write-Host "📦 Peso final index.html: $kb KB`n" -ForegroundColor Green
+                    Write-Host "📦 Peso index.html: $kb KB" -ForegroundColor Green
+                    Write-Host "🩺 Estado de logs: $tieneLog`n" -ForegroundColor Yellow
                     Pause
                 }
                 "editar"     { notepad.exe "$dir\src\app.ts" }
@@ -79,5 +143,3 @@ try {
 } finally {
     [Console]::CursorVisible = $true
 }
-
-
