@@ -153,27 +153,33 @@ const cargarHtml2Canvas = (): Promise<any> => new Promise((res, rej) => {
 
 const btnDl = document.getElementById('btnDescargar') as HTMLButtonElement | null;
 if (btnDl) {
-  btnDl.onclick = async () => {
+  btnDl.onclick = () => {
     const tabla = document.querySelector('.tabla-wrap') as HTMLElement;
     if (!tabla) return;
-    const txtOrig = btnDl.textContent;
-    btnDl.disabled = true;
-    btnDl.textContent = '⏳ Generando...';
     tabla.classList.add('capturando');
-    try {
-      const h2c = await cargarHtml2Canvas();
-      const canvas = await h2c(tabla, { backgroundColor: '#18191c', scale: 2, useCORS: true });
-      const link = document.createElement('a');
-      link.download = 'Horario-Limpieza-Casa-Familiar.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    } catch {
-      alert('No se pudo generar la imagen. Revisa tu conexión a internet.');
-    } finally {
+    const w = 1040, h = tabla.offsetHeight;
+    const estilos = Array.from(document.querySelectorAll('style')).map(s => s.innerHTML).join('\n');
+    const clon = tabla.cloneNode(true) as HTMLElement;
+    clon.style.margin = '0';
+    const xml = new XMLSerializer().serializeToString(clon);
+    const ns1 = 'http://' + 'www.w3.org/2000/svg';
+    const ns2 = 'http://' + 'www.w3.org/1999/xhtml';
+    const svg = `<svg xmlns="${ns1}" width="${w}" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="${ns2}"><style>${estilos}</style>${xml}</div></foreignObject></svg>`;
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = w * 2; canvas.height = h * 2;
+      const ctx = canvas.getContext('2d')!;
+      ctx.scale(2, 2);
+      ctx.fillStyle = '#18191c';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0);
+      const a = document.createElement('a');
+      a.download = 'Horario-Limpieza-Casa-Familiar.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
       tabla.classList.remove('capturando');
-      btnDl.disabled = false;
-      btnDl.textContent = txtOrig;
-    }
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   };
 }
-

@@ -38,8 +38,8 @@ function Subir-Web {
     if (-not (Compilar-Local)) { return }
 
     Barra 35 "Subiendo codigo fuente (main)..."
-    git add .gitignore tsconfig.json src\app.ts consola.ps1 package.json 2>$null
-    git commit -m "Actualizar TS ($(Get-Date -Format 'dd/MM HH:mm:ss'))" 2>$null
+    git add .gitignore tsconfig.json src\app.ts consola.ps1 package.json >$null 2>&1
+    git commit -m "Actualizar TS" >$null 2>&1
     $pushMain = git push origin main --force 2>&1
     if ($LASTEXITCODE -ne 0) { Registrar-Error "GIT PUSH MAIN" ($pushMain | Out-String); return }
 
@@ -77,24 +77,23 @@ function Subir-Web {
     }
     Write-Host "Enlace: $web`n" -ForegroundColor Cyan; Pause
 }
+
 $opciones = @(
-    @{ txt = "/actualizar  -> Compila TS, sube y verifica con barra real"; act = "actualizar" },
-    @{ txt = "/importar    -> Leer e importar plantilla .txt verificada"; act = "importar" },
+    @{ txt = "/actualizar  -> Compila TS y sube a la web con barra real"; act = "actualizar" },
     @{ txt = "/web         -> Abre tu web en vivo (GitHub Pages)"; act = "web" },
     @{ txt = "/abrir       -> Abre vista previa local en navegador"; act = "abrir" },
     @{ txt = "/carpeta     -> Abre carpeta en el Escritorio"; act = "carpeta" },
     @{ txt = "/estado      -> Ver turno actual y estado de logs"; act = "estado" },
-    @{ txt = "/comandos    -> Pega y ejecuta bloques del portapapeles (Enter/ESC)"; act = "comandos" },
-    @{ txt = "/exportar    -> Exportar esta interfaz de consola para otro chat"; act = "exportar" },
     @{ txt = "/salir       -> Cerrar consola"; act = "salir" }
 )
+
 $sel = 0; [Console]::CursorVisible = $false
 try {
     while ($true) {
         Clear-Host
         Write-Host "==========================================================" -ForegroundColor Green
         Write-Host "   CONSOLA INTERACTIVA · HORARIO DE LIMPIEZA (TS)" -ForegroundColor Cyan
-        Write-Host "   (Flechas ↑ ↓ + Enter | Teclas 1-9 | ESC para salir)" -ForegroundColor DarkGray
+        Write-Host "   (Flechas ↑ ↓ + Enter | Teclas 1-6 | ESC para salir)" -ForegroundColor DarkGray
         Write-Host "==========================================================" -ForegroundColor Green
         Write-Host ""
         for ($i = 0; $i -lt $opciones.Count; $i++) {
@@ -106,31 +105,20 @@ try {
         $key = [Console]::ReadKey($true); $ejecutar = $false
         if ($key.Key -eq 'UpArrow') { $sel = ($sel - 1 + $opciones.Count) % $opciones.Count }
         elseif ($key.Key -eq 'DownArrow') { $sel = ($sel + 1) % $opciones.Count }
-        elseif ($key.KeyChar -ge '1' -and $key.KeyChar -le '9') { $sel = [int][string]$key.KeyChar - 1; $ejecutar = $true }
+        elseif ($key.KeyChar -ge '1' -and $key.KeyChar -le '6') { $sel = [int][string]$key.KeyChar - 1; $ejecutar = $true }
         elseif ($key.Key -eq 'Enter') { $ejecutar = $true }
         elseif ($key.Key -eq 'Escape') { $sel = $opciones.Count - 1; $ejecutar = $true }
         if ($ejecutar) {
             [Console]::CursorVisible = $true; Clear-Host
             switch ($opciones[$sel].act) {
                 "actualizar" { Subir-Web }
-                "importar"   { Importar-Plantilla }
                 "web"        { cmd.exe /c start "" "$web" }
                 "abrir"      { if (Compilar-Local) { Start-Process "$dir\index.html" } }
                 "carpeta"    { explorer.exe $dir }
                 "estado"     { $t = if (Test-Path $logFile) { "Hay errores en error.log" } else { "Sin errores" }; Write-Host "Hoy: $(Get-Date -Format 'dddd dd/MM hh:mm tt') | Logs: $t`n" -ForegroundColor Cyan; Pause }
-                "comandos"   { Ejecutar-Portapapeles }
-                "exportar"   { Exportar-Estilo }
                 "salir"      { Set-Location "$env:USERPROFILE"; Clear-Host; return }
             }
             [Console]::CursorVisible = $false
         }
     }
 } finally { [Console]::CursorVisible = $true }
-
-
-
-
-
-
-
-
