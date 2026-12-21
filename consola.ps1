@@ -42,7 +42,7 @@ function Subir-Web {
 
     Barra 70 "Publicando web compilada en gh-pages..."
     $htmlFinal = Get-Content index.html -Raw -Encoding UTF8
-    git checkout --orphan gh-pages 2>$null
+    git branch -D gh-pages 2>$null; git branch -D gh-pages 2>$null; git checkout --orphan gh-pages 2>$null
     git reset 2>$null
     $htmlFinal | Set-Content index.html -Encoding UTF8
     git add -f index.html
@@ -185,5 +185,7 @@ try {
         }
     }
 } finally { [Console]::CursorVisible = $true }
+
+
 
 

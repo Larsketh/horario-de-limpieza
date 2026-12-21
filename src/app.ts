@@ -2,11 +2,7 @@
 interface Dia { n: number; nm: string; b: string; m: string; a: string; }
 
 const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
-const PERSONAS: Persona[] = [
-  { k: 'b', n: 'BRAK' },
-  { k: 'm', n: 'MARVIN' },
-  { k: 'a', n: 'ANDRIU' }
-];
+const PERSONAS: Persona[] = [{ k: 'b', n: 'BRAK' }, { k: 'm', n: 'MARVIN' }, { k: 'a', n: 'ANDRIU' }];
 const MOMENTOS = [
   { ini: 5, fin: 12, e: '🌅', t: 'Mañana: Lava tu plato y vaso después del desayuno.' },
   { ini: 12, fin: 18, e: '☀️', t: 'Tarde: Toca limpiar cocina, baños y pisos.' },
