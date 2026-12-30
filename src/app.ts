@@ -169,7 +169,7 @@ build(); actualizar(); setInterval(actualizar, 30000);
 
 // ESTILO_PANEL_REAL + BLINDAJE_FINAL
 (() => {
-  const MY_BUILD = 'BUILD_20261230_001732_715';
+  const MY_BUILD = 'BUILD_20261230_001803_957';
 
   // 1. Rediseño visual completo del panel izquierdo (misma ubicación, máxima legibilidad)
   const aplicarDisenoPanel = () => {
@@ -304,4 +304,5 @@ build(); actualizar(); setInterval(actualizar, 30000);
     console.warn('[CAPA 20] Estructura restaurada');
   }
 })();
+
 
