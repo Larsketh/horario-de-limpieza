@@ -1,0 +1,578 @@
+﻿﻿<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Horario de Limpieza – Casa Familiar</title><style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#18191c;--card:#232428;--card2:#2b2d31;--hover:#313338;
+  --text:#f2f3f5;--soft:#b5bac1;--muted:#80848e;--line:#2f3136;--green:#23a55a;
+}
+body{font-family:'gg sans','Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;padding:20px 16px 36px;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto}
+
+/* === DISTRIBUCIÓN BENTO SUPERIOR === */
+.bento-top{display:grid;grid-template-columns:310px 1fr;gap:14px;margin-bottom:14px;align-items:stretch}
+
+.panel-info{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+h1{font-size:20px;font-weight:800;color:#fff;letter-spacing:-.4px}
+.subtitle{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+.reloj-box{display:flex;align-items:center;justify-content:space-between;background:var(--card2);padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+.reloj-dia{background:#f2f3f5;color:#18191c;font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:6px}
+.reloj-hora{font-weight:800;font-size:15px;color:#fff;font-variant-numeric:tabular-nums}
+
+.tip-mini{display:flex;align-items:flex-start;gap:8px;background:rgba(24,25,28,.55);padding:9px 11px;border-radius:9px;font-size:12.5px;color:var(--soft);line-height:1.35}
+
+.status-card{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.status-head{display:flex;align-items:center;gap:7px;font-size:13px;color:#fff;margin-bottom:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;flex-shrink:0}
+.status-card.vacio .dot{background:var(--muted)}
+.status-list{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--soft)}
+.alert-item{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--bg);padding:5px 8px;border-radius:6px;color:#fff}
+.alert-time{background:#fff;color:#18191c;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:800}
+.alert-tip{display:none;margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.3}
+
+/* === PANEL DERECHO: QUÉ TOCA HOY === */
+.hoy-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+.hoy-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid var(--line);font-weight:800;font-size:15px;color:#fff}
+.hoy-dia-tag{background:#f2f3f5;color:#18191c;font-size:11.5px;font-weight:800;padding:2px 10px;border-radius:6px;letter-spacing:.5px}
+.hoy-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1}
+.hoy-item{background:var(--card2);border-radius:10px;padding:12px;display:flex;flex-direction:column}
+.hoy-person-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.hoy-name{font-weight:800;font-size:13.5px;color:#fff;letter-spacing:.5px}
+.hoy-count{font-size:11px;color:var(--muted);background:var(--bg);padding:2px 7px;border-radius:8px;font-weight:600}
+.hoy-tasks{display:flex;flex-direction:column;gap:5px}
+.mini-tarea{padding:6px 9px;border-radius:6px;font-size:12.5px;font-weight:500}
+
+.tag-cocina{background:rgba(245,158,11,.10);color:#fcd34d}
+.tag-bano{background:rgba(56,189,248,.10);color:#7dd3fc}
+.tag-pisos{background:rgba(52,211,153,.10);color:#6ee7b7}
+.tag-orden{background:rgba(167,139,250,.10);color:#c4b5fd}
+.tag-basura{background:rgba(148,163,184,.10);color:#cbd5e1}
+
+/* === TABLA SEMANAL ULTRA LIMPIA === */
+.tabla-wrap{background:var(--card);border-radius:14px;border:1px solid var(--line);padding:6px 10px 10px}
+table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 6px;font-size:13px}
+thead th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.8px;font-weight:800;padding:8px 12px 4px;text-align:left}
+thead th:first-child{width:76px;text-align:center}
+
+tbody tr{background:rgba(43,45,49,.45);opacity:.48;transition:opacity .2s,background .2s}
+tbody tr:hover{opacity:.95;background:var(--card2)}
+tbody tr td{padding:8px 10px;vertical-align:middle}
+tbody tr td:first-child{border-radius:10px 0 0 10px}
+tbody tr td:last-child{border-radius:0 10px 10px 0}
+
+tbody tr.hoy{opacity:1;background:var(--card2);box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+tbody tr.hoy:hover{background:var(--hover)}
+
+td.dia{text-align:center;font-weight:800;color:var(--muted);font-size:11.5px;letter-spacing:.6px}
+.dia-badge{display:inline-block;padding:4px 8px;border-radius:6px;background:rgba(24,25,28,.6)}
+tr.hoy .dia-badge{background:#f2f3f5;color:#18191c;font-weight:900}
+
+.tarea-linea{display:block;padding:4px 8px;border-radius:6px;margin:3px 0;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+td.activa,.persona.activa{outline:2px solid #f2f3f5;outline-offset:-2px;border-radius:8px}
+.badge-uso{display:inline-block;background:#f2f3f5;color:#18191c;font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;margin-bottom:4px}
+
+.tabla-foot{margin-top:6px;padding:9px 12px;border-radius:10px;background:rgba(24,25,28,.55);font-size:12.5px;color:var(--soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+.cards{display:none}
+.footer{margin-top:12px;text-align:center;font-size:12.5px;color:var(--muted)}
+.footer .nota{display:block;padding:10px 14px;background:var(--card);color:var(--soft);border-radius:10px;font-weight:600;border:1px solid var(--line)}
+
+@media(max-width:960px){
+  .bento-top{grid-template-columns:1fr}
+  .hoy-list{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+  .tabla-wrap{display:none}.cards{display:block}
+  .card{background:var(--card);border-radius:12px;border:1px solid var(--line);margin-bottom:10px;overflow:hidden;opacity:.55}
+  .card.hoy{opacity:1;border:1.5px solid #f2f3f5}
+  .card-head{background:var(--card2);color:#fff;padding:9px 14px;font-weight:800;display:flex;justify-content:space-between;align-items:center;font-size:13.5px}
+  .badge-hoy{background:#f2f3f5;color:#18191c;font-size:11px;padding:2px 8px;border-radius:5px}
+  .persona{padding:10px 14px;border-top:1px solid var(--line)}
+  .persona .nombre{display:block;font-weight:800;font-size:13px;margin-bottom:4px;color:#fff}
+}
+
+/* === BOTÓN DESCARGAR PNG Y MODO CAPTURA NÍTIDA === */
+.btn-dl{padding:5px 12px;border-radius:8px;font-weight:700;font-size:13px;background:var(--card2);color:#fff;border:1px solid var(--line);cursor:pointer;transition:background .15s,border-color .15s}
+.btn-dl:hover{background:#f2f3f5;color:#18191c;border-color:#f2f3f5}
+.btn-dl:disabled{opacity:.6;cursor:wait}
+
+.tabla-wrap.capturando{display:block !important;width:1040px !important;max-width:none !important;border-radius:14px;background:#232428 !important}
+.tabla-wrap.capturando tbody tr{opacity:1 !important;background:#2b2d31 !important;box-shadow:none !important}
+.tabla-wrap.capturando tbody tr.hoy{background:#313338 !important}
+
+.tabla-top-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 4px}
+.tabla-titulo{font-size:13px;font-weight:800;color:#fff;letter-spacing:.3px}
+.btn-dl{padding:6px 14px;border-radius:8px;font-weight:700;font-size:12.5px;background:#f2f3f5;color:#18191c;border:none;cursor:pointer;transition:transform .1s,opacity .15s}
+.btn-dl:hover{opacity:.9}
+.btn-dl:active{transform:scale(.97)}
+
+.tabla-wrap.capturando{display:block !important;width:1040px !important;max-width:none !important;background:#232428 !important;padding:14px !important}
+.tabla-wrap.capturando .btn-dl{display:none !important}
+.tabla-wrap.capturando tbody tr{opacity:1 !important;background:#2b2d31 !important;box-shadow:none !important}
+.tabla-wrap.capturando tbody tr.hoy{background:#313338 !important}
+
+.tabla-wrap.capturando .badge-uso{display:none !important}
+.tabla-wrap.capturando td.activa{outline:none !important}
+.tabla-wrap.capturando .dia-badge{background:rgba(24,25,28,.6) !important;color:var(--muted) !important;font-weight:800 !important}
+</style>
+
+
+
+
+
+
+
+<style id="panel-izq-pro">
+  /* Mantiene la ubicación original exacta y solo mejora el acabado de cada cajita */
+  header h1 { font-size: clamp(20px, 1.5vw, 24px) !important; letter-spacing: -0.3px !important; }
+  header p, .sub { font-size: 12.5px !important; color: #9ba1a6 !important; }
+  .info-bar {
+    padding: 10px 14px !important;
+    background: #16171a !important;
+    border: 1px solid #2f3238 !important;
+    border-radius: 10px !important;
+  }
+  #pillDia { background: #f2f3f5 !important; color: #111214 !important; font-weight: 700 !important; padding: 4px 11px !important; border-radius: 7px !important; }
+  #pillHora { font-size: 14px !important; font-weight: 700 !important; color: #ffffff !important; }
+  .tip-box {
+    padding: 12px 14px !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid #2f3238 !important;
+    border-radius: 10px !important;
+    line-height: 1.4 !important;
+  }
+  #alertBox {
+    padding: 12px 14px !important;
+    border-radius: 10px !important;
+    border: 1px solid #32363e !important;
+    background: #191b1f !important;
+  }
+  #alertBox.vacio { border-left: 3px solid #3ba55c !important; }
+  #alertBox:not(.vacio) { border-left: 3px solid #ed4245 !important; }
+</style>
+<style id="hero-izq">
+  /* Rediseño visual marcado del panel izquierdo manteniendo su ubicación */
+  header { text-align: left !important; margin-bottom: 14px !important; }
+  header h1 { font-size: 23px !important; font-weight: 900 !important; letter-spacing: -0.5px !important; color: #ffffff !important; margin-bottom: 6px !important; }
+  header p, header .sub, header div {
+    display: inline-block !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: #93c5fd !important;
+    background: rgba(59, 130, 246, 0.14) !important;
+    border: 1px solid rgba(59, 130, 246, 0.32) !important;
+    padding: 4px 10px !important;
+    border-radius: 99px !important;
+  }
+  .info-bar, #pillDia ~ * { box-sizing: border-box !important; }
+  div:has(> #pillDia) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: linear-gradient(135deg, #101114 0%, #181a20 100%) !important;
+    border: 1px solid #353945 !important;
+    border-radius: 13px !important;
+    padding: 12px 15px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+  }
+  #pillDia {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    padding: 5px 11px !important;
+    border-radius: 8px !important;
+    font-size: 11.5px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px !important;
+  }
+  #pillHora {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+    font-size: 21px !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    letter-spacing: 0.5px !important;
+  }
+  div:has(> #tipText) {
+    background: rgba(245, 158, 11, 0.1) !important;
+    border: 1px solid rgba(245, 158, 11, 0.28) !important;
+    border-left: 4px solid #f59e0b !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    margin-bottom: 12px !important;
+    color: #fef3c7 !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+  }
+  #alertBox {
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    border-left-width: 4px !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2) !important;
+  }
+  #alertBox.vacio {
+    background: rgba(16, 185, 129, 0.12) !important;
+    border: 1px solid rgba(16, 185, 129, 0.34) !important;
+    border-left: 4px solid #10b981 !important;
+  }
+</style>
+<style id="layout-pro">
+  * { box-sizing: border-box !important; }
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; }
+  body { padding: clamp(14px, 2vw, 28px) !important; }
+
+  /* 1. Aprovecha el 96% del ancho de pantalla (hasta 1680px) sin márgenes muertos */
+  .layout, .wrap, .container, .main-grid, body > div:first-of-type {
+    max-width: 1680px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    gap: 20px !important;
+  }
+
+  /* 2. Panel izquierdo más ancho (340px) y con textos grandes y bien distribuidos */
+  header h1 { font-size: 26px !important; line-height: 1.15 !important; margin-bottom: 8px !important; }
+  header p, header .sub, header div { font-size: 12.5px !important; padding: 5px 12px !important; }
+  div:has(> #pillDia) { padding: 15px 18px !important; margin-bottom: 14px !important; }
+  #pillDia { font-size: 12.5px !important; padding: 6px 13px !important; }
+  #pillHora { font-size: 24px !important; }
+  div:has(> #tipText) { font-size: 13.5px !important; padding: 15px 16px !important; margin-bottom: 14px !important; line-height: 1.5 !important; }
+  #alertBox { padding: 15px 16px !important; }
+  #alertTitle { font-size: 14.5px !important; }
+  #alertList { font-size: 13px !important; }
+
+  /* 3. Tarjetas "Qué toca hoy" más grandes, altas y cómodas de leer */
+  .hoy-box, .tabla-wrap { width: 100% !important; max-width: 100% !important; padding: 20px !important; border-radius: 18px !important; }
+  .hoy-head h2, .tabla-head h2 { font-size: 18px !important; }
+  .hoy-list {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+  }
+  .hoy-item {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    padding: 16px !important;
+    border-radius: 14px !important;
+  }
+  .hoy-name { font-size: 15px !important; letter-spacing: 0.4px !important; }
+  .hoy-count { font-size: 12px !important; padding: 3px 9px !important; }
+  .hoy-tasks {
+    display: grid !important;
+    grid-auto-rows: 1fr !important;
+    gap: 10px !important;
+    flex: 1 !important;
+    margin-top: 12px !important;
+  }
+  .mini-tarea {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 52px !important;
+    padding: 10px 12px !important;
+    font-size: 13.8px !important;
+    line-height: 1.35 !important;
+    border-radius: 10px !important;
+  }
+
+  /* 4. Tabla semanal más amplia y legible */
+  table { table-layout: fixed !important; width: 100% !important; }
+  th { font-size: 13.5px !important; padding: 12px 10px !important; }
+  th:first-child, td.dia { width: 64px !important; text-align: center !important; }
+  th:not(:first-child), td:not(.dia) { width: calc((100% - 64px) / 4) !important; padding: 12px 10px !important; }
+  .tarea-linea { font-size: 13px !important; padding: 6px 9px !important; margin-bottom: 6px !important; line-height: 1.35 !important; }
+
+  /* Adaptación Tablet y Celular */
+  @media (max-width: 1180px) {
+    .layout, .wrap, .container, .main-grid { grid-template-columns: 1fr !important; }
+    .hoy-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+  @media (max-width: 680px) {
+    body { padding-top: 36px !important; }
+    .hoy-list { grid-template-columns: 1fr !important; }
+    .hoy-tasks { grid-auto-rows: auto !important; }
+    .tabla-wrap table { display: none !important; }
+    #cards { display: grid !important; grid-template-columns: 1fr !important; gap: 14px !important; }
+  }
+</style>
+<style id="texto-limpio">
+  .hoy-box { overflow: visible !important; }
+  .hoy-list { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px !important; }
+  .hoy-item { min-width: 0 !important; overflow: hidden !important; }
+  .mini-tarea {
+    font-size: clamp(12px, 0.88vw, 13.5px) !important;
+    line-height: 1.35 !important;
+    padding: 9px 11px !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+  @media (max-width: 1180px) { .hoy-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+  @media (max-width: 680px) { .hoy-list { grid-template-columns: 1fr !important; } }
+</style>
+<style id="modal-semanal">
+  .btn-ver-completo {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  .btn-ver-completo:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* Oculta la tabla de la vista principal y la convierte en modal con fondo difuminado */
+  #modalOverlaySemanal {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 11, 14, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(12px, 2.5vw, 32px);
+    overflow-y: auto;
+  }
+  #modalOverlaySemanal.abierto { display: flex !important; }
+  #modalOverlaySemanal .tabla-wrap {
+    max-width: 1380px !important;
+    width: 100% !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+    margin: 0 !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+    border: 1px solid #454954 !important;
+    animation: zoomInModal 0.18s ease-out;
+  }
+  .btn-cerrar-modal {
+    background: #2b2d31;
+    color: #f2f3f5;
+    border: 1px solid #43464e;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+  }
+  .btn-cerrar-modal:hover { background: #ed4245; border-color: #ed4245; color: #fff; }
+  @keyframes zoomInModal { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+</style>
+<style id="modal-compacto">
+  #modalOverlaySemanal { padding: 12px 18px !important; }
+  #modalOverlaySemanal .tabla-wrap {
+    max-width: 1520px !important;
+    max-height: 94vh !important;
+    padding: 14px 18px !important;
+  }
+  #modalOverlaySemanal .tabla-head { margin-bottom: 8px !important; }
+  #modalOverlaySemanal .tabla-head h2 { font-size: 16px !important; }
+  #modalOverlaySemanal table th { padding: 7px 8px !important; font-size: 12px !important; }
+  #modalOverlaySemanal table td { padding: 5px 6px !important; vertical-align: middle !important; }
+  #modalOverlaySemanal .dia-badge { padding: 3px 6px !important; font-size: 11px !important; }
+  #modalOverlaySemanal .tarea-linea {
+    padding: 3px 7px !important;
+    margin-bottom: 3px !important;
+    font-size: 11.5px !important;
+    line-height: 1.2 !important;
+    border-radius: 5px !important;
+  }
+  #modalOverlaySemanal .tarea-linea:last-child { margin-bottom: 0 !important; }
+</style>
+<style id="sin-scrollbar">
+  html, body, #modalOverlaySemanal, #modalOverlaySemanal .tabla-wrap, * {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  html::-webkit-scrollbar, body::-webkit-scrollbar,
+  #modalOverlaySemanal::-webkit-scrollbar, #modalOverlaySemanal .tabla-wrap::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+</style>
+<style id="centrado-total">
+  body {
+    min-height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: clamp(16px, 2.5vw, 32px) !important;
+  }
+  .layout, .wrap, .container, .main-grid, body > div:first-of-type {
+    width: 100% !important;
+    max-width: 1680px !important;
+    margin: auto !important;
+  }
+  .footer {
+    width: 100% !important;
+    max-width: 1680px !important;
+    margin-top: 18px !important;
+  }
+  @media (max-width: 1180px) {
+    body { justify-content: flex-start !important; }
+  }
+</style>
+<style id="simetria-total">
+  /* Simetría geométrica estricta en todos los bloques */
+  .layout, .wrap, .container, .main-grid, body > div:first-of-type {
+    align-items: stretch !important;
+    gap: 18px !important;
+  }
+  .hoy-box {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    height: 100% !important;
+    padding: 20px !important;
+    border-radius: 16px !important;
+  }
+  .hoy-head {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    min-height: 34px !important;
+    margin-bottom: 14px !important;
+  }
+  .hoy-list {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    flex: 1 !important;
+    align-items: stretch !important;
+  }
+  .hoy-item {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    height: 100% !important;
+    padding: 15px !important;
+    border-radius: 14px !important;
+  }
+  .hoy-person-head {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    height: 26px !important;
+    margin-bottom: 12px !important;
+  }
+  .hoy-tasks {
+    display: grid !important;
+    grid-template-rows: repeat(5, minmax(46px, 1fr)) !important;
+    gap: 8px !important;
+    flex: 1 !important;
+  }
+  .mini-tarea {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    height: 100% !important;
+    padding: 8px 11px !important;
+    border-radius: 9px !important;
+  }
+  .footer {
+    text-align: center !important;
+    padding: 12px 18px !important;
+    border-radius: 12px !important;
+  }
+  @media (max-width: 1180px) {
+    .hoy-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+  @media (max-width: 680px) {
+    .hoy-list { grid-template-columns: 1fr !important; }
+    .hoy-tasks { grid-template-rows: repeat(5, minmax(42px, auto)) !important; }
+  }
+</style>
+</head><body><div class="wrap">
+  <div class="bento-top">
+    <!-- Panel Izquierdo: Identidad, Hora y Estado en vivo -->
+    <aside class="panel-info">
+      <div class="brand-head">
+        <h1>Horario de Limpieza</h1>
+        <p class="subtitle">Casa Familiar · Pisco, Ica (Prioridad verano)</p>
+      </div>
+
+      <div class="reloj-box">
+        <span class="reloj-dia" id="pillDia">Cargando...</span>
+        <span class="reloj-hora" id="pillHora">--:--</span>
+      </div>
+
+      <div class="tip-mini">
+        <span id="tipIcon"></span>
+        <span id="tipText">Cargando...</span>
+      </div>
+
+      <div class="status-card" id="alertBox">
+        <div class="status-head">
+          <span class="dot"></span>
+          <strong id="alertTitle">Todo libre ahora</strong>
+        </div>
+        <div id="alertList" class="status-list">Sin zonas ocupadas</div>
+        <div class="alert-tip" id="alertTip">Espera un rato si alguien está limpiando ahí.</div>
+      </div>
+    </aside>
+
+    <!-- Panel Derecho: Qué toca hoy (3 columnas limpias) -->
+    <section class="hoy-box">
+      <div class="hoy-head">
+        <span>Qué toca hoy</span>
+        <span class="hoy-dia-tag" id="hoyTag">—</span>
+      </div>
+      <div class="hoy-list" id="hoyList"></div>
+    </section>
+  </div>
+
+  <!-- Tabla Semanal Ultra Limpia -->
+  <div class="tabla-wrap"><div class="tabla-top-bar"><span class="tabla-titulo">Horario Semanal</span><button class="btn-dl" id="btnDescargar">📸 Descargar PNG</button></div>
+    <table>
+      <thead><tr><th>Día</th><th>Brak</th><th>Marvin</th><th>Andriu</th><th>Elvira</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="tabla-foot">
+      <span>🚮 <strong>Todos los días en la noche:</strong> Botar la basura juntos</span>
+      <span>🔴 Urgente (calor/plagas) · 🟡 Diaria · 🟢 Profunda</span>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+
+  <footer class="footer">
+    <span class="nota">Regla: Cada uno lava su plato, vaso y cubiertos al terminar · Trastes incluye ollas, sartenes, licuadora, vasos y lo que quede.</div>
+
+
+
+<script>__APP_JS__</script></body></html>
+<!-- VER_20261221165900 -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
