@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Horario de Limpieza – Casa Familiar</title><style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+﻿﻿<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Horario de Limpieza – Casa Familiar</title><style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
   --bg:#18191c;--card:#232428;--card2:#2b2d31;--hover:#313338;
   --text:#f2f3f5;--soft:#b5bac1;--muted:#80848e;--line:#2f3136;--green:#23a55a;
@@ -113,7 +113,390 @@ td.activa,.persona.activa{outline:2px solid #f2f3f5;outline-offset:-2px;border-r
 .tabla-wrap.capturando .badge-uso{display:none !important}
 .tabla-wrap.capturando td.activa{outline:none !important}
 .tabla-wrap.capturando .dia-badge{background:rgba(24,25,28,.6) !important;color:var(--muted) !important;font-weight:800 !important}
-</style></head><body><div class="wrap">
+</style>
+
+
+
+
+
+
+
+<style id="panel-izq-pro">
+  /* Mantiene la ubicación original exacta y solo mejora el acabado de cada cajita */
+  header h1 { font-size: clamp(20px, 1.5vw, 24px) !important; letter-spacing: -0.3px !important; }
+  header p, .sub { font-size: 12.5px !important; color: #9ba1a6 !important; }
+  .info-bar {
+    padding: 10px 14px !important;
+    background: #16171a !important;
+    border: 1px solid #2f3238 !important;
+    border-radius: 10px !important;
+  }
+  #pillDia { background: #f2f3f5 !important; color: #111214 !important; font-weight: 700 !important; padding: 4px 11px !important; border-radius: 7px !important; }
+  #pillHora { font-size: 14px !important; font-weight: 700 !important; color: #ffffff !important; }
+  .tip-box {
+    padding: 12px 14px !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid #2f3238 !important;
+    border-radius: 10px !important;
+    line-height: 1.4 !important;
+  }
+  #alertBox {
+    padding: 12px 14px !important;
+    border-radius: 10px !important;
+    border: 1px solid #32363e !important;
+    background: #191b1f !important;
+  }
+  #alertBox.vacio { border-left: 3px solid #3ba55c !important; }
+  #alertBox:not(.vacio) { border-left: 3px solid #ed4245 !important; }
+</style>
+<style id="hero-izq">
+  /* Rediseño visual marcado del panel izquierdo manteniendo su ubicación */
+  header { text-align: left !important; margin-bottom: 14px !important; }
+  header h1 { font-size: 23px !important; font-weight: 900 !important; letter-spacing: -0.5px !important; color: #ffffff !important; margin-bottom: 6px !important; }
+  header p, header .sub, header div {
+    display: inline-block !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: #93c5fd !important;
+    background: rgba(59, 130, 246, 0.14) !important;
+    border: 1px solid rgba(59, 130, 246, 0.32) !important;
+    padding: 4px 10px !important;
+    border-radius: 99px !important;
+  }
+  .info-bar, #pillDia ~ * { box-sizing: border-box !important; }
+  div:has(> #pillDia) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: linear-gradient(135deg, #101114 0%, #181a20 100%) !important;
+    border: 1px solid #353945 !important;
+    border-radius: 13px !important;
+    padding: 12px 15px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28) !important;
+  }
+  #pillDia {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+    padding: 5px 11px !important;
+    border-radius: 8px !important;
+    font-size: 11.5px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px !important;
+  }
+  #pillHora {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+    font-size: 21px !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    letter-spacing: 0.5px !important;
+  }
+  div:has(> #tipText) {
+    background: rgba(245, 158, 11, 0.1) !important;
+    border: 1px solid rgba(245, 158, 11, 0.28) !important;
+    border-left: 4px solid #f59e0b !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    margin-bottom: 12px !important;
+    color: #fef3c7 !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+  }
+  #alertBox {
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    border-left-width: 4px !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2) !important;
+  }
+  #alertBox.vacio {
+    background: rgba(16, 185, 129, 0.12) !important;
+    border: 1px solid rgba(16, 185, 129, 0.34) !important;
+    border-left: 4px solid #10b981 !important;
+  }
+</style>
+<style id="layout-pro">
+  * { box-sizing: border-box !important; }
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; }
+  body { padding: clamp(14px, 2vw, 28px) !important; }
+
+  /* 1. Aprovecha el 96% del ancho de pantalla (hasta 1680px) sin márgenes muertos */
+  .layout, .wrap, .container, .main-grid, body > div:first-of-type {
+    max-width: 1680px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    gap: 20px !important;
+  }
+
+  /* 2. Panel izquierdo más ancho (340px) y con textos grandes y bien distribuidos */
+  header h1 { font-size: 26px !important; line-height: 1.15 !important; margin-bottom: 8px !important; }
+  header p, header .sub, header div { font-size: 12.5px !important; padding: 5px 12px !important; }
+  div:has(> #pillDia) { padding: 15px 18px !important; margin-bottom: 14px !important; }
+  #pillDia { font-size: 12.5px !important; padding: 6px 13px !important; }
+  #pillHora { font-size: 24px !important; }
+  div:has(> #tipText) { font-size: 13.5px !important; padding: 15px 16px !important; margin-bottom: 14px !important; line-height: 1.5 !important; }
+  #alertBox { padding: 15px 16px !important; }
+  #alertTitle { font-size: 14.5px !important; }
+  #alertList { font-size: 13px !important; }
+
+  /* 3. Tarjetas "Qué toca hoy" más grandes, altas y cómodas de leer */
+  .hoy-box, .tabla-wrap { width: 100% !important; max-width: 100% !important; padding: 20px !important; border-radius: 18px !important; }
+  .hoy-head h2, .tabla-head h2 { font-size: 18px !important; }
+  .hoy-list {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+  }
+  .hoy-item {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    padding: 16px !important;
+    border-radius: 14px !important;
+  }
+  .hoy-name { font-size: 15px !important; letter-spacing: 0.4px !important; }
+  .hoy-count { font-size: 12px !important; padding: 3px 9px !important; }
+  .hoy-tasks {
+    display: grid !important;
+    grid-auto-rows: 1fr !important;
+    gap: 10px !important;
+    flex: 1 !important;
+    margin-top: 12px !important;
+  }
+  .mini-tarea {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 52px !important;
+    padding: 10px 12px !important;
+    font-size: 13.8px !important;
+    line-height: 1.35 !important;
+    border-radius: 10px !important;
+  }
+
+  /* 4. Tabla semanal más amplia y legible */
+  table { table-layout: fixed !important; width: 100% !important; }
+  th { font-size: 13.5px !important; padding: 12px 10px !important; }
+  th:first-child, td.dia { width: 64px !important; text-align: center !important; }
+  th:not(:first-child), td:not(.dia) { width: calc((100% - 64px) / 4) !important; padding: 12px 10px !important; }
+  .tarea-linea { font-size: 13px !important; padding: 6px 9px !important; margin-bottom: 6px !important; line-height: 1.35 !important; }
+
+  /* Adaptación Tablet y Celular */
+  @media (max-width: 1180px) {
+    .layout, .wrap, .container, .main-grid { grid-template-columns: 1fr !important; }
+    .hoy-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+  @media (max-width: 680px) {
+    body { padding-top: 36px !important; }
+    .hoy-list { grid-template-columns: 1fr !important; }
+    .hoy-tasks { grid-auto-rows: auto !important; }
+    .tabla-wrap table { display: none !important; }
+    #cards { display: grid !important; grid-template-columns: 1fr !important; gap: 14px !important; }
+  }
+</style>
+<style id="texto-limpio">
+  .hoy-box { overflow: visible !important; }
+  .hoy-list { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 14px !important; }
+  .hoy-item { min-width: 0 !important; overflow: hidden !important; }
+  .mini-tarea {
+    font-size: clamp(12px, 0.88vw, 13.5px) !important;
+    line-height: 1.35 !important;
+    padding: 9px 11px !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+  @media (max-width: 1180px) { .hoy-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+  @media (max-width: 680px) { .hoy-list { grid-template-columns: 1fr !important; } }
+</style>
+<style id="modal-semanal">
+  .btn-ver-completo {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  .btn-ver-completo:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* Oculta la tabla de la vista principal y la convierte en modal con fondo difuminado */
+  #modalOverlaySemanal {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 11, 14, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(12px, 2.5vw, 32px);
+    overflow-y: auto;
+  }
+  #modalOverlaySemanal.abierto { display: flex !important; }
+  #modalOverlaySemanal .tabla-wrap {
+    max-width: 1380px !important;
+    width: 100% !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
+    margin: 0 !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+    border: 1px solid #454954 !important;
+    animation: zoomInModal 0.18s ease-out;
+  }
+  .btn-cerrar-modal {
+    background: #2b2d31;
+    color: #f2f3f5;
+    border: 1px solid #43464e;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+  }
+  .btn-cerrar-modal:hover { background: #ed4245; border-color: #ed4245; color: #fff; }
+  @keyframes zoomInModal { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+</style>
+<style id="modal-compacto">
+  #modalOverlaySemanal { padding: 12px 18px !important; }
+  #modalOverlaySemanal .tabla-wrap {
+    max-width: 1520px !important;
+    max-height: 94vh !important;
+    padding: 14px 18px !important;
+  }
+  #modalOverlaySemanal .tabla-head { margin-bottom: 8px !important; }
+  #modalOverlaySemanal .tabla-head h2 { font-size: 16px !important; }
+  #modalOverlaySemanal table th { padding: 7px 8px !important; font-size: 12px !important; }
+  #modalOverlaySemanal table td { padding: 5px 6px !important; vertical-align: middle !important; }
+  #modalOverlaySemanal .dia-badge { padding: 3px 6px !important; font-size: 11px !important; }
+  #modalOverlaySemanal .tarea-linea {
+    padding: 3px 7px !important;
+    margin-bottom: 3px !important;
+    font-size: 11.5px !important;
+    line-height: 1.2 !important;
+    border-radius: 5px !important;
+  }
+  #modalOverlaySemanal .tarea-linea:last-child { margin-bottom: 0 !important; }
+</style>
+<style id="sin-scrollbar">
+  html, body, #modalOverlaySemanal, #modalOverlaySemanal .tabla-wrap, * {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  html::-webkit-scrollbar, body::-webkit-scrollbar,
+  #modalOverlaySemanal::-webkit-scrollbar, #modalOverlaySemanal .tabla-wrap::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+</style>
+<style id="centrado-total">
+  body {
+    min-height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: clamp(16px, 2.5vw, 32px) !important;
+  }
+  .layout, .wrap, .container, .main-grid, body > div:first-of-type {
+    width: 100% !important;
+    max-width: 1680px !important;
+    margin: auto !important;
+  }
+  .footer {
+    width: 100% !important;
+    max-width: 1680px !important;
+    margin-top: 18px !important;
+  }
+  @media (max-width: 1180px) {
+    body { justify-content: flex-start !important; }
+  }
+</style>
+<style id="simetria-total">
+  /* Simetría geométrica estricta en todos los bloques */
+  .layout, .wrap, .container, .main-grid, body > div:first-of-type {
+    align-items: stretch !important;
+    gap: 18px !important;
+  }
+  .hoy-box {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    height: 100% !important;
+    padding: 20px !important;
+    border-radius: 16px !important;
+  }
+  .hoy-head {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    min-height: 34px !important;
+    margin-bottom: 14px !important;
+  }
+  .hoy-list {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    flex: 1 !important;
+    align-items: stretch !important;
+  }
+  .hoy-item {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    height: 100% !important;
+    padding: 15px !important;
+    border-radius: 14px !important;
+  }
+  .hoy-person-head {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    height: 26px !important;
+    margin-bottom: 12px !important;
+  }
+  .hoy-tasks {
+    display: grid !important;
+    grid-template-rows: repeat(5, minmax(46px, 1fr)) !important;
+    gap: 8px !important;
+    flex: 1 !important;
+  }
+  .mini-tarea {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    height: 100% !important;
+    padding: 8px 11px !important;
+    border-radius: 9px !important;
+  }
+  .footer {
+    text-align: center !important;
+    padding: 12px 18px !important;
+    border-radius: 12px !important;
+  }
+  @media (max-width: 1180px) {
+    .hoy-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  }
+  @media (max-width: 680px) {
+    .hoy-list { grid-template-columns: 1fr !important; }
+    .hoy-tasks { grid-template-rows: repeat(5, minmax(42px, auto)) !important; }
+  }
+</style>
+</head><body><div class="wrap">
   <div class="bento-top">
     <!-- Panel Izquierdo: Identidad, Hora y Estado en vivo -->
     <aside class="panel-info">
@@ -153,9 +536,9 @@ td.activa,.persona.activa{outline:2px solid #f2f3f5;outline-offset:-2px;border-r
   </div>
 
   <!-- Tabla Semanal Ultra Limpia -->
-  <div class="tabla-wrap"><div class="tabla-top-bar"><span class="tabla-titulo">Horario Semanal Oficial</span><button class="btn-dl" id="btnDescargar">📸 Descargar PNG</button></div>
+  <div class="tabla-wrap"><div class="tabla-top-bar"><span class="tabla-titulo">Horario Semanal</span><button class="btn-dl" id="btnDescargar">📸 Descargar PNG</button></div>
     <table>
-      <thead><tr><th>Día</th><th>Brak</th><th>Marvin</th><th>Andriu</th></tr></thead>
+      <thead><tr><th>Día</th><th>Brak</th><th>Marvin</th><th>Andriu</th><th>Elvira</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table>
     <div class="tabla-foot">
@@ -166,13 +549,32 @@ td.activa,.persona.activa{outline:2px solid #f2f3f5;outline-offset:-2px;border-r
   <div class="cards" id="cards"></div>
 
   <footer class="footer">
-    <span class="nota">Regla: Cada uno lava su plato, vaso y cuchara apenas termina de comer.</span>
-  </footer>
-</div>
+    <span class="nota">Regla: Cada uno lava su plato, vaso y cubiertos al terminar · Trastes incluye ollas, sartenes, licuadora, vasos y lo que quede.</div>
 
 
 
-<script>"use strict";(()=>{var O=(a,e)=>()=>{try{return e||a((e={exports:{}}).exports,e),e.exports}catch(n){throw e=0,n}};var w=O(()=>{var $=["Domingo","Lunes","Martes","Mi\xE9rcoles","Jueves","Viernes","S\xE1bado"],u=[{k:"b",n:"BRAK"},{k:"m",n:"MARVIN"},{k:"a",n:"ANDRIU"}],h=[{ini:5,fin:12,e:"\u{1F305}",t:"Ma\xF1ana: Lava tu plato y vaso despu\xE9s del desayuno"},{ini:12,fin:18,e:"\u2600\uFE0F",t:"Tarde (Pisco): Haz primero las tareas \u{1F534} para evitar calor y moscas"},{ini:18,fin:22,e:"\u{1F319}",t:"Noche: Cena, limpiar sala y botar la basura juntos"},{ini:22,fin:24,e:"\u{1F31C}",t:"Antes de dormir: Sin platos sucios ni agua empozada"},{ini:0,fin:5,e:"\u{1F31C}",t:"Madrugada: Hora de descansar"}],H="\u{1F534} \u{1F6AE} Botar basura en la noche (todos)",T=[{n:1,nm:"LUNES",b:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 \u{1F7E2} \u{1F9CA} Refrigerador",m:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1FA9F} Ventanas sala",a:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas \xB7 \u{1F7E2} \u{1FA9C} Escaleras y pasadizo"},{n:2,nm:"MARTES",b:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas \xB7 \u{1F7E2} \u{1F5C4}\uFE0F Ordenar mesas cocina",m:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F534} \u{1F3E1} Limpiar exterior y fachada \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina",a:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1F9FD} Limpiar 3er piso"},{n:3,nm:"MI\xC9RCOLES",b:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1FA9F} Ventanas cocina",m:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas \xB7 \u{1F7E2} \u{1F9CA} Refrigerador",a:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 \u{1F7E2} \u{1F5C4}\uFE0F Ordenar mesas cocina"},{n:4,nm:"JUEVES",b:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 \u{1F7E2} \u{1FA9C} Escaleras y pasadizo",m:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1F9FD} Limpiar 3er piso",a:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas \xB7 \u{1F7E2} \u{1FA9F} Ventanas sala"},{n:5,nm:"VIERNES",b:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F534} \u{1F3E1} Limpiar exterior y fachada \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas",m:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 \u{1F7E2} \u{1F5C4}\uFE0F Ordenar mesas cocina",a:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1FA9F} Ventanas cocina"},{n:6,nm:"S\xC1BADO",b:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1F9FD} Limpiar 3er piso",m:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas \xB7 \u{1F7E2} \u{1FA9C} Escaleras y pasadizo",a:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F534} \u{1F3E1} Limpiar exterior y fachada \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina"},{n:0,nm:"DOMINGO",b:"\u{1F534} \u{1F373} Ollas almuerzo + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 \u{1F7E2} \u{1FA9F} Ventanas cocina",m:"\u{1F534} \u{1F373} Ollas cena + gabinetes \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1FA9F} Ventanas sala",a:"\u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E1} \u{1F9FC} Mesa comedor y sillas \xB7 \u{1F7E2} \u{1F9CA} Refrigerador"}],B=[["Ollas almuerzo","Cocina (Almuerzo)",840,90],["Ollas cena","Cocina (Cena)",1140,60],["estufa","Estufa",990,30],["Ba\xF1o 2do piso","Ba\xF1o 2do piso",990,30],["Ba\xF1o 1er piso","Ba\xF1o 1er piso",990,30],["Refrigerador","Refrigerador",1020,30],["Patio","Patio cocina",990,30],["Escaleras","Escaleras",1050,30],["3er piso","Tercer piso",1020,30],["Trapear cocina","Piso cocina",1080,30],["Ventanas sala","Ventanas sala",960,30],["Ventanas cocina","Ventanas cocina",960,30],["Trapear sala","Piso sala",1230,30],["Mesa comedor","Mesa comedor",990,20],["basura","Botar basura",1260,15],["exterior","Exterior",990,45],["Ordenar mesas","Mesas cocina",1020,30]],c=a=>document.getElementById(a),x=(a,e)=>`${a%12||12}:${String(e).padStart(2,"0")} ${a<12?"AM":"PM"}`,L=(a,e)=>a[e].split(" \xB7 ").map(n=>n.trim()).filter(Boolean),b=(a,e)=>[...L(a,e),H],M=a=>/🍳|🔥|🧊|🧼/.test(a)?"tag-cocina":/🚿|🪟/.test(a)?"tag-bano":/🧹|🐾|🪜|🏡|🧽/.test(a)?"tag-pisos":/🚮/.test(a)?"tag-basura":"tag-orden",k=()=>{let a="",e="";T.forEach(n=>{let p=n.nm.slice(0,3);a+=`<tr data-dia="${n.n}"><td class="dia" title="${n.nm}"><span class="dia-badge">${p}</span></td>`,e+=`<div class="card" data-dia="${n.n}"><div class="card-head"><span>${n.nm}</span><span class="badge-hoy" style="display:none">HOY</span></div>`,u.forEach(l=>{let m=L(n,l.k).map(d=>`<span class="tarea-linea ${M(d)}">${d}</span>`).join("");a+=`<td class="${l.k}" data-original="${m.replace(/"/g,"&quot;")}">${m}</td>`,e+=`<div class="persona" data-key="${l.k}" data-original="${m.replace(/"/g,"&quot;")}"><span class="nombre">${l.n}</span>${m}</div>`}),a+="</tr>",e+="</div>"}),c("tbody").innerHTML=a,c("cards").innerHTML=e},v=()=>{let a=new Date,e=a.getHours(),n=e*60+a.getMinutes(),p=a.getDay();c("pillHora").textContent=x(e,a.getMinutes()),c("pillDia").textContent=`Hoy es ${$[p]}`;let l=h.find(s=>e>=s.ini&&e<s.fin)||h[0];c("tipIcon").textContent=l.e,c("tipText").textContent=l.t;let m=T.find(s=>s.n===p);c("hoyTag").textContent=m.nm,c("hoyList").innerHTML=u.map(s=>{let t=b(m,s.k),o=t.map(i=>`<div class="mini-tarea ${M(i)}">${i}</div>`).join("");return`<div class="hoy-item"><div class="hoy-person-head"><span class="hoy-name">${s.n}</span><span class="hoy-count">${t.length} tareas</span></div><div class="hoy-tasks">${o}</div></div>`}).join("");let d=u.flatMap(s=>B.filter(([t,,o,i])=>b(m,s.k).join(" ").includes(t)&&n>=o&&n<o+i).map(([,t,o,i])=>({label:t,persona:s.n,key:s.k,fin:o+i,rest:o+i-n}))),y=new Set(d.map(s=>s.key));c("alertBox").classList.toggle("vacio",!d.length),c("alertTitle").textContent=d.length?"Ocupado ahora":"Todo libre ahora",c("alertTip").style.display=d.length?"block":"none",c("alertList").innerHTML=d.length?d.map(s=>`<span class="alert-item"><strong>${s.label}</strong> (${s.persona}) <span class="alert-time">${s.rest}m</span></span>`).join(""):"Nadie est\xE1 limpiando ninguna zona ahorita",document.querySelectorAll("tbody tr").forEach(s=>{let t=+s.dataset.dia===p;s.classList.toggle("hoy",t),u.forEach((o,i)=>{let r=s.children[i+1],g=t&&y.has(o.k);r.classList.toggle("activa",g),r.innerHTML=(g?'<span class="badge-uso">OCUPADO</span>':"")+r.dataset.original})}),Array.from(c("cards").children).forEach(s=>{let t=s,o=+t.dataset.dia===p;t.classList.toggle("hoy",o),t.querySelector(".badge-hoy").style.display=o?"inline-block":"none",t.querySelectorAll(".persona").forEach(i=>{let r=i,g=o&&y.has(r.dataset.key);r.classList.toggle("activa",g),r.innerHTML=`<span class="nombre">${u.find(E=>E.k===r.dataset.key).n}</span>`+(g?'<span class="badge-uso">OCUPADO</span>':"")+r.dataset.original})})};k();v();setInterval(v,3e4);var f=document.getElementById("btnDescargar");f&&(f.onclick=()=>{let a=document.querySelector(".tabla-wrap");if(!a)return;a.classList.add("capturando");let e=1040,n=a.offsetHeight,p=Array.from(document.querySelectorAll("style")).map(o=>o.innerHTML).join(`
-`),l=a.cloneNode(!0);l.style.margin="0";let m=new XMLSerializer().serializeToString(l),s=`<svg xmlns="http://www.w3.org/2000/svg" width="${e}" height="${n}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${p}</style>${m}</div></foreignObject></svg>`,t=new Image;t.onload=()=>{let o=document.createElement("canvas");o.width=e*2,o.height=n*2;let i=o.getContext("2d");i.scale(2,2),i.fillStyle="#18191c",i.fillRect(0,0,e,n),i.drawImage(t,0,0);let r=document.createElement("a");r.download="Horario-Limpieza-Casa-Familiar.png",r.href=o.toDataURL("image/png"),r.click(),a.classList.remove("capturando")},t.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)})});w();})();
+<script>"use strict";(()=>{var S=(a,e)=>()=>{try{return e||a((e={exports:{}}).exports,e),e.exports}catch(o){throw e=0,o}};var V=S(()=>{if(location.protocol==="file:"&&"BroadcastChannel"in window){let a=new BroadcastChannel("hl_tab");a.postMessage("1"),a.onmessage=e=>{e.data==="1"&&(window.open("","_self"),window.close())}}if(location.protocol==="file:"&&"BroadcastChannel"in window){let a=new BroadcastChannel("horario_limpieza_tab");a.postMessage("NUEVA_TAB"),a.onmessage=e=>{e.data==="NUEVA_TAB"&&(window.open("","_self"),window.close())}}var k=["Domingo","Lunes","Martes","Mi\xE9rcoles","Jueves","Viernes","S\xE1bado"],T=[{k:"b",n:"BRAK"},{k:"m",n:"MARVIN"},{k:"a",n:"ANDRIU"},{k:"e",n:"ELVIRA"}],v=[{ini:5,fin:12,e:"\u{1F305}",t:"Ma\xF1ana: Lava tu plato y vaso despu\xE9s del desayuno"},{ini:12,fin:18,e:"\u2600\uFE0F",t:"Tarde (Pisco): Haz primero las tareas \u{1F534} para evitar calor y moscas"},{ini:18,fin:22,e:"\u{1F319}",t:"Noche: Cena, limpiar sala y botar la basura juntos"},{ini:22,fin:24,e:"\u{1F31C}",t:"Antes de dormir: Sin platos sucios ni agua empozada"},{ini:0,fin:5,e:"\u{1F31C}",t:"Madrugada: Hora de descansar"}],H="\u{1F534} \u{1F6AE} Botar basura noche (todos)",f="\u{1F534} \u{1F372} Almuerzo (1:00 PM) \xB7 \u{1F534} \u{1F37D}\uFE0F Cena (7:00 PM)",b="\u{1F534} \u{1F373} Trastes (almuerzo)",x="\u{1F534} \u{1F373} Trastes (cena)",u="\u{1F7E1} \u{1F9FC} Limpiar mesa (almuerzo)",y="\u{1F7E1} \u{1F9FC} Limpiar mesa (cena)",E="\u{1F7E2} \u{1F6CB}\uFE0F Lavar y acomodar fundas (Evento semanal)",P=Math.floor(Date.now()/(7*864e5))%4,D=["b","m","a","e"],L=D[P],B=[{n:1,nm:"LUNES",b:`${b} \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 ${y} \xB7 \u{1F7E2} \u{1F9CA} Refrigerador`,m:`${x} \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1F5C4}\uFE0F Ordenar mesas cocina`,a:"\u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E2} \u{1FA9F} Ventanas sala",e:`${f} \xB7 ${u} \xB7 \u{1F7E2} \u{1FA9C} Escaleras y pasadizo`},{n:2,nm:"MARTES",b:"\u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E2} \u{1FA9F} Ventanas sala",m:`${b} \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 ${y} \xB7 \u{1F7E2} \u{1FA9F} Ventanas cocina`,a:`${x} \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1F9FD} Limpiar 3er piso`,e:`${f} \xB7 ${u} \xB7 \u{1F7E2} \u{1F9CA} Refrigerador`},{n:3,nm:"MI\xC9RCOLES",b:`${x} \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1FA9F} Ventanas cocina`,m:"\u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E2} \u{1F9FD} Limpiar 3er piso",a:`${b} \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 ${y} \xB7 \u{1F7E2} \u{1F9CA} Refrigerador`,e:`${f} \xB7 ${u} \xB7 \u{1F7E2} \u{1F5C4}\uFE0F Ordenar mesas cocina`},{n:4,nm:"JUEVES",b:`${b} \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 ${u} \xB7 \u{1F7E2} \u{1F9FD} Limpiar 3er piso`,m:`${x} \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1FA9F} Ventanas sala`,a:"\u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E2} \u{1FA9C} Escaleras y pasadizo",e:`${f} \xB7 ${y} \xB7 \u{1F7E2} \u{1FA9F} Ventanas cocina`},{n:5,nm:"VIERNES",b:"\u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 \u{1F7E2} \u{1FA9F} Ventanas sala",m:`${b} \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 ${u} \xB7 \u{1F7E2} \u{1FA9C} Escaleras y pasadizo`,a:`${x} \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1FA9F} Ventanas cocina`,e:`${f} \xB7 ${y} \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo`},{n:6,nm:"S\xC1BADO",b:L==="b"?`${x} \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 ${E}`:`${x} \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1FA9F} Ventanas sala`,m:L==="m"?`\u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 ${y} \xB7 ${E}`:`\u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F525} Limpiar estufa \xB7 ${y} \xB7 \u{1F7E2} \u{1F9CA} Refrigerador`,a:L==="a"?`${b} \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 ${u} \xB7 ${E}`:`${b} \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 ${u} \xB7 \u{1F7E2} \u{1F5C4}\uFE0F Ordenar mesas cocina`,e:L==="e"?`${f} \xB7 ${u} \xB7 ${E}`:`${f} \xB7 ${u} \xB7 \u{1F7E2} \u{1F9FD} Limpiar 3er piso`},{n:0,nm:"DOMINGO",b:`${b} \xB7 \u{1F7E1} \u{1F9F9} Trapear cocina \xB7 ${u} \xB7 \u{1F7E2} \u{1F9CA} Refrigerador`,m:`${x} \xB7 \u{1F534} \u{1F6BF} Ba\xF1o 1er piso completo \xB7 \u{1F7E1} \u{1F9F9} Trapear sala con clorox \xB7 \u{1F7E2} \u{1F5C4}\uFE0F Ordenar mesas cocina`,a:`\u{1F534} \u{1F6BF} Ba\xF1o 2do piso completo \xB7 \u{1F534} \u{1F43E} Patio cocina \xB7 \u{1F7E2} \u{1FA9F} Ventanas sala \xB7 ${y}`,e:`${f} \xB7 \u{1F7E2} \u{1FA9C} Escaleras y pasadizo \xB7 \u{1F534} \u{1F3E1} Barrer exterior y fachada`}],z=[["Almuerzo (1:00\xA0PM)","Cocina (Almuerzo)",780,60],["Cena (7:00\xA0PM)","Cocina (Cena)",1140,45],["Almuerzo (1:00\xA0PM)","Cocina (Almuerzo)",780,60],["Cena (7:00\xA0PM)","Cocina (Cena)",1140,45],["Trastes (almuerzo)","Cocina (Trastes Almuerzo)",840,90],["Ollas cena","Cocina (Ollas Cena)",1140,60],["estufa","Estufa",990,30],["Ba\xF1o 2do piso","Ba\xF1o 2do piso",990,30],["Ba\xF1o 1er piso","Ba\xF1o 1er piso",990,30],["Refrigerador","Refrigerador",1020,30],["Patio","Patio cocina",990,30],["Escaleras","Escaleras",1050,30],["3er piso","Tercer piso",1020,30],["Trapear cocina","Piso cocina",1080,30],["Ventanas sala","Ventanas sala",960,30],["Ventanas cocina","Ventanas cocina",960,30],["Trapear sala","Piso sala",1230,30],["Limpiar mesa (almuerzo)","Mesa (Almuerzo)",840,15],["Limpiar mesa (cena)","Mesa (Cena)",1185,15],["basura","Botar basura",1260,15],["exterior","Exterior",990,45],["Ordenar mesas","Mesas cocina",1020,30]],m=a=>document.getElementById(a),I=(a,e)=>`${a%12||12}:${String(e).padStart(2,"0")} ${a<12?"AM":"PM"}`,w=(a,e)=>a[e].split(" \xB7 ").map(o=>o.trim()).filter(Boolean),C=(a,e)=>[...w(a,e),H],A=a=>/🍳|🔥|🧊|🧼|🍲|🍽️/.test(a)?"tag-cocina":/🚿|🪟/.test(a)?"tag-bano":/🧹|🐾|🪜|🏡|🧽/.test(a)?"tag-pisos":/🚮/.test(a)?"tag-basura":"tag-orden",O=()=>{let a="",e="";B.forEach(o=>{a+=`<tr data-dia="${o.n}"><td class="dia" title="${o.nm}"><span class="dia-badge">${o.nm.slice(0,3)}</span></td>`,e+=`<div class="card" data-dia="${o.n}"><div class="card-head"><span>${o.nm}</span><span class="badge-hoy" style="display:none">HOY</span></div>`,T.forEach(c=>{let t=w(o,c.k).map(r=>`<span class="tarea-linea ${A(r)}">${r}</span>`).join("");a+=`<td class="${c.k}" data-original="${t.replace(/"/g,"&quot;")}">${t}</td>`,e+=`<div class="persona" data-key="${c.k}" data-original="${t.replace(/"/g,"&quot;")}"><span class="nombre">${c.n}</span>${t}</div>`}),a+="</tr>",e+="</div>"}),m("tbody").innerHTML=a,m("cards").innerHTML=e},M=()=>{let a=new Date,e=a.getHours(),o=e*60+a.getMinutes(),c=a.getDay();m("pillHora").textContent=I(e,a.getMinutes()),m("pillDia").textContent=`Hoy es ${k[c]}`;let t=v.find(n=>e>=n.ini&&e<n.fin)||v[0];m("tipIcon").textContent=t.e,m("tipText").textContent=t.t;let r=B.find(n=>n.n===c);m("hoyTag").textContent=r.nm,m("hoyList").innerHTML=T.map(n=>{let s=C(r,n.k);return`<div class="hoy-item"><div class="hoy-person-head"><span class="hoy-name">${n.n}</span><span class="hoy-count">${n.k==="e"?"5 tareas \xB7 Fijo":s.length+" tareas"}</span></div><div class="hoy-tasks">${s.map(i=>`<div class="mini-tarea ${A(i)}">${i}</div>`).join("")}</div></div>`}).join("");let d=T.flatMap(n=>z.filter(([s,,i,p])=>C(r,n.k).join(" ").includes(s)&&o>=i&&o<i+p).map(([,s,i,p])=>({label:s,persona:n.n,key:n.k,rest:i+p-o}))),l=new Set(d.map(n=>n.key));m("alertBox").classList.toggle("vacio",!d.length),m("alertTitle").textContent=d.length?"Ocupado ahora":"Todo libre ahora",m("alertTip").style.display=d.length?"block":"none",m("alertList").innerHTML=d.length?d.map(n=>`<span class="alert-item"><strong>${n.label}</strong> (${n.persona}) <span class="alert-time">${n.rest}m</span></span>`).join(""):"Nadie est\xE1 limpiando ninguna zona ahorita",document.querySelectorAll("tbody tr").forEach(n=>{let s=+n.dataset.dia===c;n.classList.toggle("hoy",s),T.forEach((i,p)=>{let g=n.children[p+1],h=s&&l.has(i.k);g.classList.toggle("activa",h),g.innerHTML=(h?'<span class="badge-uso">OCUPADO</span>':"")+g.dataset.original})}),Array.from(m("cards").children).forEach(n=>{let s=n,i=+s.dataset.dia===c;s.classList.toggle("hoy",i),s.querySelector(".badge-hoy").style.display=i?"inline-block":"none",s.querySelectorAll(".persona").forEach(p=>{let g=p,h=i&&l.has(g.dataset.key);g.classList.toggle("activa",h),g.innerHTML=`<span class="nombre">${T.find($=>$.k===g.dataset.key).n}</span>`+(h?'<span class="badge-uso">OCUPADO</span>':"")+g.dataset.original})})};O();M();setInterval(M,3e4);(()=>{let a="BUILD_20261230_001829_655",e=()=>{let t=document.querySelector("header"),r=document.querySelector(".info-bar"),d=document.querySelector(".tip-box"),l=document.getElementById("alertBox"),n=document.getElementById("pillDia"),s=document.getElementById("pillHora");if(t&&t.parentElement){let i=t.parentElement;i.style.cssText+=";background:linear-gradient(170deg,#252830 0%,#18191d 100%) !important;border:1px solid #3c404b !important;border-radius:18px !important;padding:20px !important;box-shadow:0 12px 28px rgba(0,0,0,0.35) !important;display:flex !important;flex-direction:column !important;justify-content:space-between !important;gap:14px !important;"}if(t){t.style.cssText+=";text-align:left !important;margin:0 !important;padding:0 !important;";let i=t.querySelector("h1"),p=t.querySelector("p, .sub, div");i&&(i.style.cssText+=";font-size:23px !important;font-weight:900 !important;letter-spacing:-0.5px !important;color:#ffffff !important;margin:0 0 8px 0 !important;line-height:1.15 !important;"),p&&(p.textContent?.includes("\u{1F4CD}")||(p.textContent="\u{1F4CD} "+p.textContent?.trim()),p.style.cssText+=";display:inline-flex !important;align-items:center !important;gap:5px !important;font-size:11.5px !important;font-weight:600 !important;color:#93c5fd !important;background:rgba(59,130,246,0.13) !important;border:1px solid rgba(59,130,246,0.28) !important;padding:4px 10px !important;border-radius:99px !important;margin:0 !important;")}if(r&&(r.style.cssText+=";display:flex !important;align-items:center !important;justify-content:space-between !important;background:#111216 !important;border:1px solid #2e323b !important;border-radius:13px !important;padding:12px 15px !important;margin:0 !important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.05) !important;"),n&&(n.style.cssText+=";background:#ffffff !important;color:#0f172a !important;font-weight:800 !important;padding:5px 11px !important;border-radius:8px !important;font-size:11.5px !important;text-transform:uppercase !important;letter-spacing:0.5px !important;"),s&&(s.style.cssText+=";font-family:ui-monospace,SFMono-Regular,Menlo,monospace !important;font-size:21px !important;font-weight:900 !important;color:#ffffff !important;letter-spacing:0.5px !important;"),d&&(d.style.cssText+=";display:flex !important;align-items:flex-start !important;gap:10px !important;background:rgba(245,158,11,0.1) !important;border:1px solid rgba(245,158,11,0.26) !important;border-left:4px solid #f59e0b !important;border-radius:12px !important;padding:12px 14px !important;margin:0 !important;font-size:12.5px !important;line-height:1.45 !important;color:#fef3c7 !important;"),l){let i=l.classList.contains("vacio"),p=i?"rgba(16,185,129,0.12)":"rgba(239,68,68,0.16)",g=i?"rgba(16,185,129,0.34)":"rgba(239,68,68,0.42)",h=i?"#10b981":"#ef4444";l.style.cssText+=";background:"+p+" !important;border:1px solid "+g+" !important;border-left:4px solid "+h+" !important;border-radius:12px !important;padding:12px 14px !important;margin:0 !important;";let $=document.getElementById("alertTitle");$&&($.style.cssText+=";display:flex !important;align-items:center !important;gap:7px !important;font-size:13.5px !important;font-weight:800 !important;color:"+(i?"#6ee7b7":"#fca5a5")+" !important;margin-bottom:4px !important;")}};if(e(),setInterval(e,3e4),"BroadcastChannel"in window){let t=new BroadcastChannel("hl_unico_v2");t.postMessage("PING"),t.onmessage=r=>{r.data==="PING"&&(window.open("","_self"),window.close())}}let o=()=>fetch("/hb?t="+Date.now(),{cache:"no-store"}).catch(()=>{});o(),setInterval(o,1e3),setInterval(async()=>{try{let r=await(await fetch("version.json?t="+Date.now(),{cache:"no-store"})).json();r.build&&r.build!==a&&location.reload()}catch{}},600);let c=()=>{let t=document.getElementById("sync-verificador");t||(t=document.createElement("div"),t.id="sync-verificador",document.body.appendChild(t)),t.style.cssText="position:fixed;top:10px;right:16px;font-size:11px;color:#8e9297;background:rgba(30,31,34,0.9);padding:3px 9px;border-radius:6px;border:1px solid #3f4147;opacity:0.8;user-select:none;font-family:monospace;z-index:9999;pointer-events:none;",t.textContent=new Date().toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:!0})};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",c):c()})();(()=>{let a=document.querySelector(".tabla-wrap"),e=document.querySelector(".hoy-head");if(!a||!e||document.getElementById("modalOverlaySemanal"))return;let o=document.createElement("div");o.id="modalOverlaySemanal",document.body.appendChild(o),o.appendChild(a);let c=a.querySelector(".tabla-head");if(c){let l=document.createElement("div");l.style.cssText="display:flex;align-items:center;gap:6px;";let n=document.getElementById("btnDescargar"),s=document.createElement("button");s.className="btn-cerrar-modal",s.title="Cerrar (ESC)",s.textContent="\u2715",s.onclick=()=>o.classList.remove("abierto"),n&&l.appendChild(n),l.appendChild(s),c.appendChild(l)}let t=document.createElement("div");t.style.cssText="display:flex;align-items:center;gap:10px;flex-wrap:wrap;";let r=document.getElementById("hoyTag"),d=document.createElement("button");d.className="btn-ver-completo",d.innerHTML="\u{1F4C5} Ver horario completo",d.onclick=()=>o.classList.add("abierto"),t.appendChild(d),r&&t.appendChild(r),e.appendChild(t),o.addEventListener("click",l=>{l.target===o&&o.classList.remove("abierto")}),document.addEventListener("keydown",l=>{l.key==="Escape"&&o.classList.remove("abierto")})})();window.addEventListener("error",a=>{a.preventDefault();try{M()}catch{}}),window.addEventListener("unhandledrejection",a=>a.preventDefault())});V();})();
 </script></body></html>
 <!-- VER_20261221165900 -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
